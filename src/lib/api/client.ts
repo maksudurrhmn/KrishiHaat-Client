@@ -1,3 +1,8 @@
+import {
+  AuthTokenError,
+  getJwtCredential,
+  invalidateJwtGeneration,
+} from "@/lib/auth/token";
 import type { ApiResponse } from "@/types";
 
 export class ApiClientError extends Error {
@@ -23,6 +28,11 @@ export interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   params?: Record<string, string | number | boolean | undefined | null>;
   token?: string;
+  /**
+   * Retrieve a JWT from Better Auth and attach it as a Bearer token.
+   * An explicit `token` takes precedence over this option.
+   */
+  authenticated?: boolean;
 }
 
 const getBaseUrl = (): string => {
@@ -93,7 +103,15 @@ export async function apiRequest<T = unknown>(
   endpoint: string,
   options: RequestOptions = {},
 ): Promise<ApiResponse<T>> {
-  const { body, params, headers, token, method = "GET", ...customConfig } = options;
+  const {
+    body,
+    params,
+    headers,
+    token,
+    authenticated = false,
+    method = "GET",
+    ...customConfig
+  } = options;
 
   const baseUrl = getBaseUrl();
   const normalizedEndpoint = endpoint.startsWith("/")
@@ -117,36 +135,74 @@ export async function apiRequest<T = unknown>(
     });
   }
 
-  const requestHeaders = new Headers(headers);
+  const baseHeaders = new Headers(headers);
 
-  if (!requestHeaders.has("Accept")) {
-    requestHeaders.set("Accept", "application/json");
+  if (!baseHeaders.has("Accept")) {
+    baseHeaders.set("Accept", "application/json");
   }
 
-  if (body !== undefined && !requestHeaders.has("Content-Type")) {
-    requestHeaders.set("Content-Type", "application/json");
+  if (body !== undefined && !baseHeaders.has("Content-Type")) {
+    baseHeaders.set("Content-Type", "application/json");
   }
 
-  if (token) {
-    requestHeaders.set("Authorization", `Bearer ${token}`);
-  }
+  const serializedBody = body !== undefined ? JSON.stringify(body) : undefined;
+  const useAutomaticAuth = authenticated && !token;
 
-  const config: RequestInit = {
-    ...customConfig,
-    method,
-    headers: requestHeaders,
+  const createConfig = (authToken?: string): RequestInit => {
+    const requestHeaders = new Headers(baseHeaders);
+
+    if (authToken) {
+      requestHeaders.set("Authorization", `Bearer ${authToken}`);
+    }
+
+    const config: RequestInit = {
+      ...customConfig,
+      method,
+      headers: requestHeaders,
+    };
+
+    if (serializedBody !== undefined) {
+      config.body = serializedBody;
+    }
+
+    return config;
   };
 
-  if (body !== undefined) {
-    config.body = JSON.stringify(body);
-  }
-
   try {
-    const response = await fetch(url.toString(), config);
+    let authToken = token;
+    let authCredential: Awaited<ReturnType<typeof getJwtCredential>> | null =
+      null;
+
+    if (useAutomaticAuth) {
+      authCredential = await getJwtCredential();
+      authToken = authCredential.token;
+    }
+
+    let response = await fetch(url.toString(), createConfig(authToken));
+
+    if (response.status === 401 && useAutomaticAuth && authCredential) {
+      if (response.body) {
+        await response.body.cancel().catch(() => undefined);
+      }
+
+      invalidateJwtGeneration(authCredential.generation);
+      authCredential = await getJwtCredential();
+      authToken = authCredential.token;
+      response = await fetch(url.toString(), createConfig(authToken));
+    }
+
     return await parseResponse<T>(response);
   } catch (error) {
     if (error instanceof ApiClientError) {
       throw error;
+    }
+
+    if (error instanceof AuthTokenError) {
+      throw new ApiClientError(
+        error.message,
+        error.statusCode ?? 0,
+        error,
+      );
     }
 
     throw new ApiClientError(

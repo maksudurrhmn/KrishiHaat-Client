@@ -19,6 +19,42 @@ export interface User {
   updatedAt?: string;
 }
 
+/**
+ * Authenticated user returned by the Better Auth session endpoints.
+ *
+ * Better Auth identifies users by `id` rather than Mongo's `_id`, and its
+ * HTTP responses serialize timestamps as ISO strings.
+ */
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  emailVerified: boolean;
+  image?: string | null;
+  role: UserRole;
+  phone?: string | null;
+  district?: string | null;
+  address?: string | null;
+  farmName?: string | null;
+  isVerified: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Current Better Auth session returned alongside {@link AuthUser}.
+ */
+export interface AuthSession {
+  id: string;
+  token: string;
+  userId: string;
+  expiresAt: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 import type { CROP_CATEGORIES } from "@/lib/constants";
 
 // ==========================================
