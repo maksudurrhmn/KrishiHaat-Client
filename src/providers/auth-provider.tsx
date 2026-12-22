@@ -155,6 +155,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
       address: rawUser.address ?? null,
       farmName: rawUser.farmName ?? null,
       isVerified: rawUser.isVerified === true,
+      applicationStatus:
+        rawUser.applicationStatus === "pending" ||
+        rawUser.applicationStatus === "verified" ||
+        rawUser.applicationStatus === "rejected"
+          ? rawUser.applicationStatus
+          : null,
       createdAt: toIsoString(rawUser.createdAt),
       updatedAt: toIsoString(rawUser.updatedAt),
     };

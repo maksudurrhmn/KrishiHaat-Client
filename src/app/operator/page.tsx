@@ -7,6 +7,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { Badge, Button, Container } from "@/components/ui";
 import {
   AlertCircle,
+  Ban,
   CheckCircle2,
   Clock,
   LogOut,
@@ -128,7 +129,12 @@ export default function OperatorDashboardPage() {
   const queryClient = useQueryClient();
 
   const isOperator = isAuthenticated && user?.role === "operator";
-  const canMutate = isOperator && user?.isVerified === true;
+  // ponytail: legacy verified operators predate applicationStatus, so
+  // isVerified remains the positive signal unless status is explicitly rejected.
+  const isRejectedOperator = user?.applicationStatus === "rejected";
+  const isVerifiedOperator =
+    user?.isVerified === true && !isRejectedOperator;
+  const canMutate = isOperator && isVerifiedOperator;
 
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -443,8 +449,12 @@ export default function OperatorDashboardPage() {
               <div>
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <Badge variant="outline">Farm Operator</Badge>
-                  <Badge variant={user.isVerified ? "accent" : "destructive"}>
-                    {user.isVerified ? "Verified Operator" : "Pending Verification"}
+                  <Badge variant={isVerifiedOperator ? "accent" : "destructive"}>
+                    {isVerifiedOperator
+                      ? "Verified Operator"
+                      : isRejectedOperator
+                        ? "Application Rejected"
+                        : "Pending Verification"}
                   </Badge>
                 </div>
                 <h2 className="text-2xl font-bold tracking-tight text-text-main">
@@ -465,7 +475,24 @@ export default function OperatorDashboardPage() {
             </div>
           </div>
 
-          {!user.isVerified && (
+          {isRejectedOperator && (
+            <div
+              role="alert"
+              className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+            >
+              <Ban className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <p>
+                <span className="font-semibold">Operator Application Rejected:</span>{" "}
+                An administrator rejected your application, so verified operator
+                features are unavailable. You cannot create, edit, or delete
+                batches or update order statuses. Your existing batches and
+                orders remain visible. Contact an administrator if you believe
+                this was a mistake.
+              </p>
+            </div>
+          )}
+
+          {!isRejectedOperator && !isVerifiedOperator && (
             <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
               <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
               <p>

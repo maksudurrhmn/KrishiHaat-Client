@@ -4,6 +4,8 @@
 
 export type UserRole = "user" | "operator" | "admin";
 
+export type OperatorApplicationStatus = "pending" | "verified" | "rejected";
+
 export interface User {
   _id: string;
   id?: string;
@@ -37,6 +39,7 @@ export interface AuthUser {
   address?: string | null;
   farmName?: string | null;
   isVerified: boolean;
+  applicationStatus?: OperatorApplicationStatus | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -194,4 +197,68 @@ export interface ApiErrorResponse {
   message: string;
   errors?: Record<string, string[] | string>;
   statusCode?: number;
+}
+
+// ==========================================
+// Admin Types
+// ==========================================
+
+export interface PendingOperator {
+  _id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  district?: string;
+  address?: string;
+  farmName?: string;
+  isVerified: boolean;
+  applicationStatus?: OperatorApplicationStatus;
+  createdAt?: string;
+}
+
+export interface AdminOverview {
+  totalUsers: number;
+  totalBuyers: number;
+  totalOperators: number;
+  verifiedOperators: number;
+  pendingOperators: number;
+  totalAdmins: number;
+  totalCrops: number;
+  activeCrops: number;
+  totalBatches: number;
+  openBatches: number;
+  dispatchedBatches: number;
+  deliveredBatches: number;
+  cancelledBatches: number;
+  totalOrders: number;
+  totalPayments: number;
+  totalRevenue: number;
+}
+
+export interface AdminMonthlyRevenue {
+  _id: string;
+  revenue: number;
+  payments: number;
+}
+
+export interface AdminRecentOrder {
+  _id: string;
+  tranId: string;
+  cropName: string;
+  buyerName: string;
+  buyerEmail: string;
+  operatorName: string;
+  quantityKg: number;
+  totalAmount: number;
+  status: OrderStatus;
+  paymentStatus: OrderPaymentStatus;
+  createdAt?: string;
+}
+
+export interface AdminAnalytics {
+  overview: AdminOverview;
+  orderStatusBreakdown: Record<string, number>;
+  paymentStatusBreakdown: Record<string, number>;
+  monthlyRevenue: AdminMonthlyRevenue[];
+  recentOrders: AdminRecentOrder[];
 }

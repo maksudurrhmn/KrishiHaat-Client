@@ -130,6 +130,11 @@ export const authClient = createAuthClient({
           defaultValue: false,
           input: false,
         },
+        applicationStatus: {
+          type: "string",
+          required: false,
+          input: false,
+        },
       },
     }),
     jwtClient(),
