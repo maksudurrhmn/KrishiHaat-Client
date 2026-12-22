@@ -18,7 +18,9 @@ export default function DashboardGatePage() {
       return;
     }
 
-    if (user.role === "operator") {
+    if (user.role === "admin") {
+      router.replace("/admin");
+    } else if (user.role === "operator") {
       router.replace("/operator");
     } else {
       router.replace("/buyer");

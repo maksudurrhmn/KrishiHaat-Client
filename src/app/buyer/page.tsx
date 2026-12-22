@@ -97,7 +97,7 @@ export default function BuyerMarketplacePage() {
     }
 
     if (user.role !== "user") {
-      router.replace(user.role === "operator" ? "/operator" : "/login");
+      router.replace(user.role === "operator" ? "/operator" : "/admin");
     }
   }, [isAuthPending, isAuthenticated, router, user]);
 
