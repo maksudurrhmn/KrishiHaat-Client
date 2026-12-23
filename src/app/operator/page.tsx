@@ -29,6 +29,7 @@ import type {
   OrderPaymentStatus,
   OrderStatus,
 } from "@/types";
+import Link from "next/link";
 
 type Tab = "overview" | "batches" | "orders";
 
@@ -417,9 +418,11 @@ export default function OperatorDashboardPage() {
       <header className="border-b border-border-subtle bg-surface">
         <Container className="flex h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs font-bold text-sm">
-              <Sprout className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <Link href="/">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs font-bold text-sm">
+                <Sprout className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </Link>
             <div>
               <h1 className="text-base font-semibold">Operator Portal</h1>
               <p className="text-xs text-text-muted">

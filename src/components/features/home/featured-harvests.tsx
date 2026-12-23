@@ -4,7 +4,7 @@ import { HarvestCard } from "@/components/features/harvest/harvest-card";
 import { Button, ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { apiClient } from "@/lib/api/client";
 import type { Batch } from "@/types";
-import { AlertCircle, ArrowDown } from "lucide-react";
+import { AlertCircle, ArrowDown, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function FeaturedHarvests() {
@@ -50,13 +50,22 @@ export function FeaturedHarvests() {
           description="Real harvest batches from verified farm operators. Browse what's available now and pre-order direct."
         />
 
-        {loading && <p className="mt-12 text-center text-sm text-text-muted" role="status">Loading featured harvests...</p>}
+        {loading && (
+          <p
+            className="mt-12 text-center text-sm text-text-muted"
+            role="status"
+          >
+            Loading featured harvests...
+          </p>
+        )}
 
         {!loading && error && (
           <div className="mx-auto mt-12 flex max-w-md flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center text-sm text-destructive">
             <AlertCircle className="h-5 w-5" aria-hidden="true" />
             <p>{error}</p>
-            <Button variant="outline" size="sm" onClick={retry}>Retry</Button>
+            <Button variant="outline" size="sm" onClick={retry}>
+              Retry
+            </Button>
           </div>
         )}
 
@@ -79,7 +88,7 @@ export function FeaturedHarvests() {
             href="/harvests"
             variant="outline"
             size="lg"
-            leftIcon={<ArrowDown className="h-4 w-4" aria-hidden="true" />}
+            leftIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
           >
             Explore Harvest
           </ButtonLink>

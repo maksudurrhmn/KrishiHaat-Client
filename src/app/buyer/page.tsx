@@ -9,6 +9,7 @@ import { AlertCircle, LogOut, MapPin, RefreshCw, Sprout } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Order, OrderPaymentStatus, OrderStatus } from "@/types";
+import Link from "next/link";
 
 const getErrorMessage = (error: unknown): string =>
   error instanceof Error
@@ -117,17 +118,16 @@ export default function BuyerDashboardPage() {
   return (
     <div className="min-h-screen bg-background text-text-main">
       <header className="border-b border-border-subtle bg-surface">
-        <Container className="flex h-16 items-center justify-between gap-4">
+        <Container className="flex h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-              <Sprout className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-semibold tracking-tight text-text-main">
-              Krishi<span className="text-accent">Haat</span>
-            </span>
-            <span className="hidden rounded-md bg-accent-light px-2.5 py-1 text-xs font-semibold text-accent sm:inline-block">
-              Buyer Dashboard
-            </span>
+            <Link href="/">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs font-bold text-sm">
+                <Sprout className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </Link>
+            <div>
+              <h1 className="text-base font-semibold">Buyer Portal</h1>
+            </div>
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">

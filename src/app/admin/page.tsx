@@ -33,6 +33,7 @@ import type {
   PendingOperator,
   AdminAnalytics,
 } from "@/types";
+import Link from "next/link";
 
 type Tab = "overview" | "operators" | "crops" | "batches";
 type OperatorTab = "pending" | "rejected";
@@ -52,7 +53,9 @@ function OperatorListFeedback({
 }) {
   if (isLoading) {
     return (
-      <p className="py-10 text-center text-sm text-text-muted">Loading operators...</p>
+      <p className="py-10 text-center text-sm text-text-muted">
+        Loading operators...
+      </p>
     );
   }
 
@@ -99,7 +102,9 @@ function OperatorApplicationCard({
           <h3 className="text-base font-semibold">{operator.name}</h3>
           <p className="text-xs text-text-muted">{operator.email}</p>
         </div>
-        <Badge variant="destructive">{isRejected ? "Rejected" : "Pending"}</Badge>
+        <Badge variant="destructive">
+          {isRejected ? "Rejected" : "Pending"}
+        </Badge>
       </div>
       <dl className="mt-4 grid gap-2 rounded-lg bg-background p-3 text-xs sm:grid-cols-2">
         <div>
@@ -233,9 +238,12 @@ export default function AdminDashboardPage() {
   const analyticsQuery = useQuery({
     queryKey: ["admin", "analytics"],
     queryFn: async () => {
-      const response = await apiClient.get<AdminAnalytics>("/api/analytics/admin", {
-        authenticated: true,
-      });
+      const response = await apiClient.get<AdminAnalytics>(
+        "/api/analytics/admin",
+        {
+          authenticated: true,
+        },
+      );
       if (!response.data) throw new Error("Analytics data was not returned.");
       return response.data;
     },
@@ -538,17 +546,21 @@ export default function AdminDashboardPage() {
       <header className="border-b border-border-subtle bg-surface">
         <Container className="flex h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs font-bold text-sm">
-              <Sprout className="h-5 w-5" aria-hidden="true" />
-            </span>
+            <Link href="/">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs font-bold text-sm">
+                <Sprout className="h-5 w-5" aria-hidden="true" />
+              </span>
+            </Link>
             <div>
-              <h1 className="text-base font-semibold">KrishiHaat Admin Portal</h1>
+              <h1 className="text-base font-semibold">Admin Portal</h1>
               <p className="text-xs text-text-muted">Platform Administration</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex flex-col text-right">
-              <span className="text-sm font-medium text-text-main">{user.name}</span>
+              <span className="text-sm font-medium text-text-main">
+                {user.name}
+              </span>
               <span className="text-xs text-text-muted">{user.email}</span>
             </div>
             <Button
@@ -576,7 +588,8 @@ export default function AdminDashboardPage() {
                   Platform Overview
                 </h2>
                 <p className="mt-1 text-sm text-text-muted">
-                  Monitor platform activity, review operator applications, and manage crops.
+                  Monitor platform activity, review operator applications, and
+                  manage crops.
                 </p>
               </div>
               <Button
@@ -652,7 +665,9 @@ export default function AdminDashboardPage() {
                       size="sm"
                       isLoading={analyticsQuery.isFetching}
                       onClick={() => void analyticsQuery.refetch()}
-                      leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                      leftIcon={
+                        <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                      }
                     >
                       Refresh
                     </Button>
@@ -688,22 +703,35 @@ export default function AdminDashboardPage() {
 
                   <div className="grid gap-6 lg:grid-cols-2">
                     {[
-                      ["Order Status Breakdown", analytics.orderStatusBreakdown],
-                      ["Payment Status Breakdown", analytics.paymentStatusBreakdown],
+                      [
+                        "Order Status Breakdown",
+                        analytics.orderStatusBreakdown,
+                      ],
+                      [
+                        "Payment Status Breakdown",
+                        analytics.paymentStatusBreakdown,
+                      ],
                     ].map(([title, breakdown]) => {
                       const entries = Object.entries(
                         breakdown as Record<string, number>,
                       ).sort((a, b) => b[1] - a[1]);
-                      const max = Math.max(1, ...entries.map(([, count]) => count));
+                      const max = Math.max(
+                        1,
+                        ...entries.map(([, count]) => count),
+                      );
 
                       return (
                         <div
                           key={String(title)}
                           className="rounded-xl border border-border-subtle bg-surface p-6"
                         >
-                          <h3 className="text-base font-semibold">{String(title)}</h3>
+                          <h3 className="text-base font-semibold">
+                            {String(title)}
+                          </h3>
                           {entries.length === 0 ? (
-                            <p className="mt-4 text-sm text-text-muted">No data yet.</p>
+                            <p className="mt-4 text-sm text-text-muted">
+                              No data yet.
+                            </p>
                           ) : (
                             <ul className="mt-4 space-y-3">
                               {entries.map(([status, count]) => (
@@ -712,12 +740,16 @@ export default function AdminDashboardPage() {
                                     <span className="font-medium text-text-main">
                                       {formatLabel(status)}
                                     </span>
-                                    <span className="text-text-muted">{count}</span>
+                                    <span className="text-text-muted">
+                                      {count}
+                                    </span>
                                   </div>
                                   <div className="mt-1.5 h-2 rounded-full bg-surface-hover">
                                     <div
                                       className="h-2 rounded-full bg-primary"
-                                      style={{ width: `${(count / max) * 100}%` }}
+                                      style={{
+                                        width: `${(count / max) * 100}%`,
+                                      }}
                                     />
                                   </div>
                                 </li>
@@ -742,7 +774,8 @@ export default function AdminDashboardPage() {
                             <div className="flex justify-between text-xs">
                               <span className="font-medium">{month._id}</span>
                               <span className="text-text-muted">
-                                {formatCurrency(month.revenue)} · {month.payments} payments
+                                {formatCurrency(month.revenue)} ·{" "}
+                                {month.payments} payments
                               </span>
                             </div>
                             <div className="mt-1.5 h-2 rounded-full bg-surface-hover">
@@ -771,17 +804,25 @@ export default function AdminDashboardPage() {
                   <div className="rounded-xl border border-border-subtle bg-surface p-6">
                     <h3 className="text-base font-semibold">Recent Orders</h3>
                     {analytics.recentOrders.length === 0 ? (
-                      <p className="mt-4 text-sm text-text-muted">No orders yet.</p>
+                      <p className="mt-4 text-sm text-text-muted">
+                        No orders yet.
+                      </p>
                     ) : (
                       <div className="mt-4 overflow-x-auto">
                         <table className="w-full min-w-[760px] text-left text-sm">
                           <thead>
                             <tr className="border-b border-border-subtle text-xs uppercase tracking-wider text-text-muted">
-                              <th className="pb-3 pr-4 font-medium">Reference</th>
+                              <th className="pb-3 pr-4 font-medium">
+                                Reference
+                              </th>
                               <th className="pb-3 pr-4 font-medium">Crop</th>
                               <th className="pb-3 pr-4 font-medium">Buyer</th>
-                              <th className="pb-3 pr-4 font-medium">Operator</th>
-                              <th className="pb-3 pr-4 font-medium">Quantity</th>
+                              <th className="pb-3 pr-4 font-medium">
+                                Operator
+                              </th>
+                              <th className="pb-3 pr-4 font-medium">
+                                Quantity
+                              </th>
                               <th className="pb-3 pr-4 font-medium">Total</th>
                               <th className="pb-3 pr-4 font-medium">Status</th>
                               <th className="pb-3 pr-4 font-medium">Payment</th>
@@ -796,12 +837,16 @@ export default function AdminDashboardPage() {
                                 </td>
                                 <td className="py-3 pr-4">{order.cropName}</td>
                                 <td className="py-3 pr-4">
-                                  <span className="block">{order.buyerName}</span>
+                                  <span className="block">
+                                    {order.buyerName}
+                                  </span>
                                   <span className="text-xs text-text-muted">
                                     {order.buyerEmail}
                                   </span>
                                 </td>
-                                <td className="py-3 pr-4">{order.operatorName}</td>
+                                <td className="py-3 pr-4">
+                                  {order.operatorName}
+                                </td>
                                 <td className="py-3 pr-4">
                                   {formatWeight(order.quantityKg)}
                                 </td>
@@ -810,7 +855,10 @@ export default function AdminDashboardPage() {
                                 </td>
                                 <td className="py-3 pr-4">
                                   <Badge
-                                    variant={ORDER_STATUS_STYLES[order.status] ?? "neutral"}
+                                    variant={
+                                      ORDER_STATUS_STYLES[order.status] ??
+                                      "neutral"
+                                    }
                                   >
                                     {order.status}
                                   </Badge>
@@ -818,14 +866,18 @@ export default function AdminDashboardPage() {
                                 <td className="py-3 pr-4">
                                   <Badge
                                     variant={
-                                      PAYMENT_STATUS_STYLES[order.paymentStatus] ?? "neutral"
+                                      PAYMENT_STATUS_STYLES[
+                                        order.paymentStatus
+                                      ] ?? "neutral"
                                     }
                                   >
                                     {order.paymentStatus.replace("_", " ")}
                                   </Badge>
                                 </td>
                                 <td className="py-3 text-xs text-text-muted">
-                                  {order.createdAt ? formatDate(order.createdAt) : "—"}
+                                  {order.createdAt
+                                    ? formatDate(order.createdAt)
+                                    : "—"}
                                 </td>
                               </tr>
                             ))}
@@ -849,7 +901,8 @@ export default function AdminDashboardPage() {
               <div>
                 <h2 className="text-xl font-bold">Operator Applications</h2>
                 <p className="text-sm text-text-muted">
-                  Review pending applications and reinstate previously rejected operators.
+                  Review pending applications and reinstate previously rejected
+                  operators.
                 </p>
               </div>
 
@@ -860,8 +913,14 @@ export default function AdminDashboardPage() {
               >
                 {(
                   [
-                    ["pending", `Pending Applications (${pendingOperators.length})`],
-                    ["rejected", `Rejected Applications (${rejectedOperators.length})`],
+                    [
+                      "pending",
+                      `Pending Applications (${pendingOperators.length})`,
+                    ],
+                    [
+                      "rejected",
+                      `Rejected Applications (${rejectedOperators.length})`,
+                    ],
                   ] as const
                 ).map(([tab, label]) => (
                   <button
@@ -883,14 +942,20 @@ export default function AdminDashboardPage() {
               </div>
 
               {operatorTab === "pending" && (
-                <div id="panel-operators-pending" role="tabpanel" className="space-y-4">
+                <div
+                  id="panel-operators-pending"
+                  role="tabpanel"
+                  className="space-y-4"
+                >
                   <div className="flex justify-end">
                     <Button
                       variant="outline"
                       size="sm"
                       isLoading={pendingOperatorsQuery.isFetching}
                       onClick={() => void pendingOperatorsQuery.refetch()}
-                      leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                      leftIcon={
+                        <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                      }
                     >
                       Refresh
                     </Button>
@@ -910,8 +975,12 @@ export default function AdminDashboardPage() {
                           operator={operator}
                           actionId={operatorActionId}
                           isRejected={false}
-                          onVerify={() => void handleOperatorAction(operator, "verify")}
-                          onReject={() => void handleOperatorAction(operator, "reject")}
+                          onVerify={() =>
+                            void handleOperatorAction(operator, "verify")
+                          }
+                          onReject={() =>
+                            void handleOperatorAction(operator, "reject")
+                          }
                         />
                       ))}
                     </div>
@@ -920,14 +989,20 @@ export default function AdminDashboardPage() {
               )}
 
               {operatorTab === "rejected" && (
-                <div id="panel-operators-rejected" role="tabpanel" className="space-y-4">
+                <div
+                  id="panel-operators-rejected"
+                  role="tabpanel"
+                  className="space-y-4"
+                >
                   <div className="flex justify-end">
                     <Button
                       variant="outline"
                       size="sm"
                       isLoading={rejectedOperatorsQuery.isFetching}
                       onClick={() => void rejectedOperatorsQuery.refetch()}
-                      leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                      leftIcon={
+                        <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                      }
                     >
                       Refresh
                     </Button>
@@ -947,8 +1022,12 @@ export default function AdminDashboardPage() {
                           operator={operator}
                           actionId={operatorActionId}
                           isRejected
-                          onVerify={() => void handleOperatorAction(operator, "verify")}
-                          onReject={() => void handleOperatorAction(operator, "reject")}
+                          onVerify={() =>
+                            void handleOperatorAction(operator, "verify")
+                          }
+                          onReject={() =>
+                            void handleOperatorAction(operator, "reject")
+                          }
                         />
                       ))}
                     </div>
@@ -978,7 +1057,9 @@ export default function AdminDashboardPage() {
                     size="sm"
                     isLoading={cropsQuery.isFetching}
                     onClick={() => void cropsQuery.refetch()}
-                    leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                    leftIcon={
+                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    }
                   >
                     Refresh
                   </Button>
@@ -1049,7 +1130,9 @@ export default function AdminDashboardPage() {
                           <td className="p-4 text-xs">{crop.category}</td>
                           <td className="p-4 text-xs">{crop.season}</td>
                           <td className="p-4">
-                            <Badge variant={crop.isActive ? "accent" : "neutral"}>
+                            <Badge
+                              variant={crop.isActive ? "accent" : "neutral"}
+                            >
                               {crop.isActive ? "Active" : "Inactive"}
                             </Badge>
                           </td>
@@ -1060,7 +1143,10 @@ export default function AdminDashboardPage() {
                                 size="sm"
                                 onClick={() => openEditCropForm(crop)}
                                 leftIcon={
-                                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <Pencil
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
                                 }
                               >
                                 Edit
@@ -1069,7 +1155,9 @@ export default function AdminDashboardPage() {
                                 variant="secondary"
                                 size="sm"
                                 isLoading={cropActionId === crop._id}
-                                onClick={() => void handleToggleCropActive(crop)}
+                                onClick={() =>
+                                  void handleToggleCropActive(crop)
+                                }
                               >
                                 {crop.isActive ? "Deactivate" : "Activate"}
                               </Button>
@@ -1079,7 +1167,10 @@ export default function AdminDashboardPage() {
                                 isLoading={cropActionId === crop._id}
                                 onClick={() => void handleDeleteCrop(crop)}
                                 leftIcon={
-                                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <Trash2
+                                    className="h-3.5 w-3.5"
+                                    aria-hidden="true"
+                                  />
                                 }
                               >
                                 Delete
@@ -1114,7 +1205,9 @@ export default function AdminDashboardPage() {
                   size="sm"
                   isLoading={batchesQuery.isFetching}
                   onClick={() => void batchesQuery.refetch()}
-                  leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                  leftIcon={
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  }
                 >
                   Refresh
                 </Button>
@@ -1202,11 +1295,14 @@ export default function AdminDashboardPage() {
                           </td>
                           <td className="p-4">
                             <p className="font-medium">{batch.operatorName}</p>
-                            <p className="text-xs text-text-muted">{batch.farmName}</p>
+                            <p className="text-xs text-text-muted">
+                              {batch.farmName}
+                            </p>
                           </td>
                           <td className="p-4 text-xs">{batch.district}</td>
                           <td className="p-4 text-xs">
-                            {formatWeight(batch.availableKg)} / {formatWeight(batch.totalKg)}
+                            {formatWeight(batch.availableKg)} /{" "}
+                            {formatWeight(batch.totalKg)}
                           </td>
                           <td className="p-4 font-medium">
                             {formatCurrency(batch.pricePerKg)}
@@ -1248,7 +1344,10 @@ export default function AdminDashboardPage() {
           <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border-subtle bg-surface p-6 shadow-lg">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="crop-form-title" className="text-xl font-bold text-text-main">
+                <h2
+                  id="crop-form-title"
+                  className="text-xl font-bold text-text-main"
+                >
                   {editingCrop ? "Edit Crop" : "New Crop"}
                 </h2>
                 <p className="mt-1 text-sm text-text-muted">
@@ -1270,7 +1369,10 @@ export default function AdminDashboardPage() {
                 role="alert"
                 className="mt-4 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
               >
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle
+                  className="h-4 w-4 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>{formError}</span>
               </div>
             )}
