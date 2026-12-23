@@ -40,12 +40,12 @@ export function HeroSection() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <ButtonLink
-              href="#harvests"
+              href="/harvests"
               size="lg"
               rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
               className="w-full sm:w-auto"
             >
-              Explore Harvests
+              Explore Harvest
             </ButtonLink>
             <ButtonLink
               href="#how-it-works"

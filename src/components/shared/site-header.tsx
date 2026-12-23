@@ -1,44 +1,178 @@
 "use client";
 
-import { Button, ButtonLink, Container } from "@/components/ui";
+import { ButtonLink, Container } from "@/components/ui";
+import { useAuth } from "@/providers/auth-provider";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Menu, Sprout, X } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Sprout,
+  User,
+  X,
+} from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "Explore Harvests", href: "#harvests" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "About", href: "#about" },
+  { label: "Explore Harvest", href: "/harvests" },
+  { label: "How It Works", href: "/#how-it-works" },
+  { label: "AI Assistant", href: "/ai-assistant" },
+  { label: "About", href: "/#about" },
 ] as const;
 
+function dashboardHref(role?: string) {
+  if (role === "admin") return "/admin";
+  if (role === "operator") return "/operator";
+  return "/buyer";
+}
+
+function initials(name?: string) {
+  return (name || "U")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("") || "U";
+}
+
 export function SiteHeader() {
+  const { user, isAuthenticated, isAuthPending, signOut } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const closeMenu = () => setIsMenuOpen(false);
+  const closeUserMenu = () => setIsUserMenuOpen(false);
 
   useEffect(() => {
-    if (!isMenuOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+    if (!isMenuOpen && !isUserMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
         setIsMenuOpen(false);
+        setIsUserMenuOpen(false);
       }
     };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isMenuOpen, isUserMenuOpen]);
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isMenuOpen]);
+  useEffect(() => {
+    if (!isUserMenuOpen) return;
+    const onPointer = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onPointer);
+    return () => document.removeEventListener("mousedown", onPointer);
+  }, [isUserMenuOpen]);
+
+  const handleSignOut = async () => {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    closeUserMenu();
+    closeMenu();
+    try {
+      await signOut();
+      router.replace("/login");
+      router.refresh();
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
+  const navHref = (href: string) => {
+    if (href.startsWith("/#") && pathname === "/") return href.slice(1);
+    return href;
+  };
+
+  const userMenu = isAuthenticated && user ? (
+    <div className="relative" ref={menuRef}>
+      <button
+        type="button"
+        onClick={() => setIsUserMenuOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={isUserMenuOpen}
+        aria-controls="user-menu"
+        className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-surface p-1 pr-2.5 text-sm font-medium text-text-main shadow-2xs transition-colors hover:bg-surface-hover"
+      >
+        <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-accent-light text-xs font-semibold text-accent">
+          {user.image ? (
+            <Image
+              src={user.image}
+              alt={user.name ? `${user.name} avatar` : "User avatar"}
+              fill
+              unoptimized
+              sizes="32px"
+              className="object-cover"
+            />
+          ) : (
+            initials(user.name)
+          )}
+        </span>
+        <span className="hidden max-w-28 truncate sm:block">{user.name?.split(" ")[0] || "Account"}</span>
+        <ChevronDown className="h-4 w-4 text-text-muted" aria-hidden="true" />
+      </button>
+      {isUserMenuOpen && (
+        <div
+          id="user-menu"
+          role="menu"
+          aria-label="User menu"
+          className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-border-subtle bg-surface p-1.5 shadow-lg"
+        >
+          <Link
+            role="menuitem"
+            href={dashboardHref(user.role)}
+            onClick={closeUserMenu}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main hover:bg-surface-hover"
+          >
+            <LayoutDashboard className="h-4 w-4 text-text-muted" aria-hidden="true" />
+            My Dashboard
+          </Link>
+          <Link
+            role="menuitem"
+            href="/profile"
+            onClick={closeUserMenu}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main hover:bg-surface-hover"
+          >
+            <User className="h-4 w-4 text-text-muted" aria-hidden="true" />
+            My Profile
+          </Link>
+          <div className="my-1 border-t border-border-subtle" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => void handleSignOut()}
+            disabled={isSigningOut}
+            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-surface-hover disabled:opacity-50"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            {isSigningOut ? "Signing out..." : "Sign Out"}
+          </button>
+        </div>
+      )}
+    </div>
+  ) : null;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border-subtle/80 bg-background/95 backdrop-blur">
       <Container className="flex h-16 items-center justify-between gap-4">
         <Link
-          href="#home"
-          onClick={closeMenu}
+          href="/"
+          onClick={() => {
+            closeMenu();
+            closeUserMenu();
+          }}
           className="inline-flex shrink-0 items-center gap-2.5 rounded-lg"
-          aria-label="KrishiHaat — back to top"
+          aria-label="KrishiHaat — home"
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
             <Sprout className="h-5 w-5" aria-hidden="true" />
@@ -48,78 +182,98 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav
-          aria-label="Primary"
-          className="hidden items-center gap-1 md:flex"
-        >
+        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => (
-            <a
+            <Link
               key={link.href}
-              href={link.href}
+              href={navHref(link.href)}
               className="rounded-lg px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface-hover hover:text-text-main"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <ButtonLink
-            href="#harvests"
-            size="sm"
-            rightIcon={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
-            className="hidden sm:inline-flex"
-          >
-            Explore Harvests
-          </ButtonLink>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsMenuOpen((open) => !open)}
+          {!isAuthPending && !isAuthenticated && (
+            <>
+              <ButtonLink href="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
+                Login
+              </ButtonLink>
+              <ButtonLink
+                href="/register"
+                size="sm"
+                rightIcon={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
+                className="hidden sm:inline-flex"
+              >
+                Register
+              </ButtonLink>
+            </>
+          )}
+          {!isAuthPending && userMenu}
+          <button
+            type="button"
+            onClick={() => {
+              setIsMenuOpen((open) => !open);
+              setIsUserMenuOpen(false);
+            }}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-navigation"
-            aria-label={
-              isMenuOpen ? "Close navigation menu" : "Open navigation menu"
-            }
-            className="h-10 w-10 p-0 md:hidden"
-          >
-            {isMenuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
+            aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+            className={cn(
+              "inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-main hover:bg-surface-hover md:hidden",
             )}
-          </Button>
+          >
+            {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+          </button>
         </div>
       </Container>
 
       <div
         id="mobile-navigation"
-        className={cn(
-          "border-t border-border-subtle bg-background md:hidden",
-          isMenuOpen ? "block" : "hidden",
-        )}
+        className={cn("border-t border-border-subtle bg-background md:hidden", isMenuOpen ? "block" : "hidden")}
       >
         <Container className="py-4">
           <nav aria-label="Mobile" className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.href}
-                href={link.href}
+                href={navHref(link.href)}
                 onClick={closeMenu}
                 className="rounded-lg px-3 py-2.5 text-sm font-medium text-text-main transition-colors hover:bg-surface-hover"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
-            <ButtonLink
-              href="#harvests"
-              onClick={closeMenu}
-              size="md"
-              className="mt-3 w-full"
-              rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
-            >
-              Explore Harvests
-            </ButtonLink>
+            {!isAuthPending && !isAuthenticated && (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <ButtonLink href="/login" variant="outline" size="md" onClick={closeMenu} className="w-full">
+                  Login
+                </ButtonLink>
+                <ButtonLink href="/register" size="md" onClick={closeMenu} className="w-full">
+                  Register
+                </ButtonLink>
+              </div>
+            )}
+            {!isAuthPending && isAuthenticated && user && (
+              <div className="mt-3 border-t border-border-subtle pt-3">
+                <p className="px-3 pb-2 text-xs font-medium uppercase tracking-wider text-text-muted">Account</p>
+                <Link href={dashboardHref(user.role)} onClick={closeMenu} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-main hover:bg-surface-hover">
+                  My Dashboard
+                </Link>
+                <Link href="/profile" onClick={closeMenu} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-main hover:bg-surface-hover">
+                  My Profile
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  disabled={isSigningOut}
+                  className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-medium text-destructive hover:bg-surface-hover disabled:opacity-50"
+                >
+                  {isSigningOut ? "Signing out..." : "Sign Out"}
+                </button>
+              </div>
+            )}
           </nav>
         </Container>
       </div>

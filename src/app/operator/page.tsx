@@ -20,13 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type {
   ApiErrorResponse,
   Batch,
@@ -109,8 +103,7 @@ const toBatchForm = (
 ): BatchFormState =>
   batch
     ? {
-        cropId:
-          typeof batch.cropId === "string" ? batch.cropId : defaultCropId,
+        cropId: typeof batch.cropId === "string" ? batch.cropId : defaultCropId,
         title: batch.title,
         description: batch.description,
         imageUrl: batch.imageUrl,
@@ -132,8 +125,7 @@ export default function OperatorDashboardPage() {
   // ponytail: legacy verified operators predate applicationStatus, so
   // isVerified remains the positive signal unless status is explicitly rejected.
   const isRejectedOperator = user?.applicationStatus === "rejected";
-  const isVerifiedOperator =
-    user?.isVerified === true && !isRejectedOperator;
+  const isVerifiedOperator = user?.isVerified === true && !isRejectedOperator;
   const canMutate = isOperator && isVerifiedOperator;
 
   const [activeTab, setActiveTab] = useState<Tab>("overview");
@@ -174,10 +166,9 @@ export default function OperatorDashboardPage() {
   const ordersQuery = useQuery({
     queryKey: ["operator", "orders"],
     queryFn: async () => {
-      const response = await apiClient.get<Order[]>(
-        "/api/orders/operator/my",
-        { authenticated: true },
-      );
+      const response = await apiClient.get<Order[]>("/api/orders/operator/my", {
+        authenticated: true,
+      });
       return Array.isArray(response.data) ? response.data : [];
     },
     enabled: isOperator,
@@ -304,8 +295,7 @@ export default function OperatorDashboardPage() {
         const changes = Object.fromEntries(
           Object.entries(payload).filter(
             ([key, value]) =>
-              String(value) !==
-              String(editingBatch[key as keyof Batch] ?? ""),
+              String(value) !== String(editingBatch[key as keyof Batch] ?? ""),
           ),
         );
 
@@ -327,7 +317,9 @@ export default function OperatorDashboardPage() {
         setSuccessMessage("Harvest batch published.");
       }
 
-      await queryClient.invalidateQueries({ queryKey: ["operator", "batches"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["operator", "batches"],
+      });
       closeForm();
     } catch (error) {
       setFormError(getErrorMessage(error));
@@ -355,7 +347,9 @@ export default function OperatorDashboardPage() {
       await apiClient.delete(`/api/batches/${batch._id}`, {
         authenticated: true,
       });
-      await queryClient.invalidateQueries({ queryKey: ["operator", "batches"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["operator", "batches"],
+      });
       setSuccessMessage("Harvest batch deleted.");
     } catch (error) {
       setActionError(getErrorMessage(error));
@@ -366,7 +360,10 @@ export default function OperatorDashboardPage() {
     }
   };
 
-  const handleOrderStatus = async (order: Order, status: "dispatched" | "delivered") => {
+  const handleOrderStatus = async (
+    order: Order,
+    status: "dispatched" | "delivered",
+  ) => {
     if (!canMutate || submittingRef.current) return;
 
     submittingRef.current = true;
@@ -382,7 +379,9 @@ export default function OperatorDashboardPage() {
       );
       await queryClient.invalidateQueries({ queryKey: ["operator", "orders"] });
       setSuccessMessage(
-        status === "dispatched" ? "Order marked as dispatched." : "Order marked as delivered.",
+        status === "dispatched"
+          ? "Order marked as dispatched."
+          : "Order marked as delivered.",
       );
     } catch (error) {
       setActionError(getErrorMessage(error));
@@ -396,7 +395,11 @@ export default function OperatorDashboardPage() {
   if (isAuthPending || !user || user.role !== "operator") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
-        <span className="flex h-8 w-8 items-center justify-center" role="status" aria-label="Loading operator dashboard">
+        <span
+          className="flex h-8 w-8 items-center justify-center"
+          role="status"
+          aria-label="Loading operator dashboard"
+        >
           <span className="h-8 w-8 animate-spin rounded-full border-2 border-border-subtle border-t-primary" />
         </span>
       </div>
@@ -414,8 +417,8 @@ export default function OperatorDashboardPage() {
       <header className="border-b border-border-subtle bg-surface">
         <Container className="flex h-16 items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground shadow-xs text-sm font-bold">
-              KO
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs font-bold text-sm">
+              <Sprout className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h1 className="text-base font-semibold">Operator Portal</h1>
@@ -426,7 +429,9 @@ export default function OperatorDashboardPage() {
           </div>
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex flex-col text-right">
-              <span className="text-sm font-medium text-text-main">{user.name}</span>
+              <span className="text-sm font-medium text-text-main">
+                {user.name}
+              </span>
               <span className="text-xs text-text-muted">{user.email}</span>
             </div>
             <Button
@@ -449,7 +454,9 @@ export default function OperatorDashboardPage() {
               <div>
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <Badge variant="outline">Farm Operator</Badge>
-                  <Badge variant={isVerifiedOperator ? "accent" : "destructive"}>
+                  <Badge
+                    variant={isVerifiedOperator ? "accent" : "destructive"}
+                  >
                     {isVerifiedOperator
                       ? "Verified Operator"
                       : isRejectedOperator
@@ -482,7 +489,9 @@ export default function OperatorDashboardPage() {
             >
               <Ban className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
               <p>
-                <span className="font-semibold">Operator Application Rejected:</span>{" "}
+                <span className="font-semibold">
+                  Operator Application Rejected:
+                </span>{" "}
                 An administrator rejected your application, so verified operator
                 features are unavailable. You cannot create, edit, or delete
                 batches or update order statuses. Your existing batches and
@@ -494,12 +503,17 @@ export default function OperatorDashboardPage() {
 
           {!isRejectedOperator && !isVerifiedOperator && (
             <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
+              <Clock
+                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
+                aria-hidden="true"
+              />
               <p>
-                <span className="font-semibold">Account Pending Verification:</span>{" "}
+                <span className="font-semibold">
+                  Account Pending Verification:
+                </span>{" "}
                 An administrator must verify your farm before you can publish or
-                edit batches and update order statuses. Your existing batches and
-                orders remain visible.
+                edit batches and update order statuses. Your existing batches
+                and orders remain visible.
               </p>
             </div>
           )}
@@ -514,9 +528,15 @@ export default function OperatorDashboardPage() {
               }`}
             >
               {actionError ? (
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle
+                  className="h-4 w-4 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
               ) : (
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <CheckCircle2
+                  className="h-4 w-4 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
               )}
               <span className="flex-1">{actionError ?? successMessage}</span>
               <button
@@ -583,7 +603,9 @@ export default function OperatorDashboardPage() {
                     <p className="text-xs font-medium uppercase tracking-wider text-text-muted">
                       {label}
                     </p>
-                    <p className="mt-2 text-3xl font-bold text-primary">{value}</p>
+                    <p className="mt-2 text-3xl font-bold text-primary">
+                      {value}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -593,15 +615,21 @@ export default function OperatorDashboardPage() {
                 <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
                   <div>
                     <dt className="text-xs text-text-muted">Farm Name</dt>
-                    <dd className="font-medium">{user.farmName || "Not specified"}</dd>
+                    <dd className="font-medium">
+                      {user.farmName || "Not specified"}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-xs text-text-muted">District</dt>
-                    <dd className="font-medium">{user.district || "Not specified"}</dd>
+                    <dd className="font-medium">
+                      {user.district || "Not specified"}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-xs text-text-muted">Phone</dt>
-                    <dd className="font-medium">{user.phone || "Not provided"}</dd>
+                    <dd className="font-medium">
+                      {user.phone || "Not provided"}
+                    </dd>
                   </div>
                 </dl>
               </div>
@@ -628,7 +656,9 @@ export default function OperatorDashboardPage() {
                     size="sm"
                     isLoading={batchesQuery.isFetching}
                     onClick={() => void batchesQuery.refetch()}
-                    leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                    leftIcon={
+                      <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    }
                   >
                     Refresh
                   </Button>
@@ -645,18 +675,25 @@ export default function OperatorDashboardPage() {
               </div>
 
               {batchesQuery.isLoading ? (
-                <p className="py-10 text-center text-sm text-text-muted">Loading batches...</p>
+                <p className="py-10 text-center text-sm text-text-muted">
+                  Loading batches...
+                </p>
               ) : batchesQuery.error ? (
                 <div className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive">
                   <AlertCircle className="h-5 w-5" aria-hidden="true" />
                   <p>{getErrorMessage(batchesQuery.error)}</p>
-                  <Button variant="outline" size="sm" onClick={() => void batchesQuery.refetch()}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void batchesQuery.refetch()}
+                  >
                     Retry
                   </Button>
                 </div>
               ) : batches.length === 0 ? (
                 <div className="rounded-xl border border-border-subtle bg-surface py-12 text-center text-sm text-text-muted">
-                  No harvest batches yet. {canMutate ? "Create your first batch to get started." : ""}
+                  No harvest batches yet.{" "}
+                  {canMutate ? "Create your first batch to get started." : ""}
                 </div>
               ) : (
                 <div className="grid gap-4 md:grid-cols-2">
@@ -670,7 +707,9 @@ export default function OperatorDashboardPage() {
                           <p className="text-xs font-semibold uppercase tracking-wider text-accent">
                             {batch.cropName} · {batch.district}
                           </p>
-                          <h3 className="mt-1 text-base font-semibold">{batch.title}</h3>
+                          <h3 className="mt-1 text-base font-semibold">
+                            {batch.title}
+                          </h3>
                         </div>
                         <Badge
                           variant={
@@ -695,12 +734,15 @@ export default function OperatorDashboardPage() {
                         <div>
                           <dt className="text-text-muted">Available / Total</dt>
                           <dd className="font-semibold text-text-main">
-                            {formatWeight(batch.availableKg)} / {formatWeight(batch.totalKg)}
+                            {formatWeight(batch.availableKg)} /{" "}
+                            {formatWeight(batch.totalKg)}
                           </dd>
                         </div>
                         <div>
                           <dt className="text-text-muted">Min order</dt>
-                          <dd className="font-semibold text-text-main">{batch.minOrderKg} kg</dd>
+                          <dd className="font-semibold text-text-main">
+                            {batch.minOrderKg} kg
+                          </dd>
                         </div>
                         <div>
                           <dt className="text-text-muted">Delivery charge</dt>
@@ -722,7 +764,12 @@ export default function OperatorDashboardPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => openEditForm(batch)}
-                            leftIcon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+                            leftIcon={
+                              <Pencil
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            }
                           >
                             Edit
                           </Button>
@@ -733,14 +780,21 @@ export default function OperatorDashboardPage() {
                             size="sm"
                             isLoading={deletingBatchId === batch._id}
                             onClick={() => void handleDeleteBatch(batch)}
-                            leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                            leftIcon={
+                              <Trash2
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            }
                           >
                             Delete
                           </Button>
                         )}
                         {(!canMutate || batch.status !== "open") && (
                           <p className="self-center text-xs text-text-muted">
-                            {canMutate ? "Only open batches can be edited." : "Verification required."}
+                            {canMutate
+                              ? "Only open batches can be edited."
+                              : "Verification required."}
                           </p>
                         )}
                       </div>
@@ -762,7 +816,8 @@ export default function OperatorDashboardPage() {
                 <div>
                   <h2 className="text-xl font-bold">Orders</h2>
                   <p className="text-sm text-text-muted">
-                    Pre-orders for your harvest batches, confirmed by Stripe payment.
+                    Pre-orders for your harvest batches, confirmed by Stripe
+                    payment.
                   </p>
                 </div>
                 <Button
@@ -770,19 +825,27 @@ export default function OperatorDashboardPage() {
                   size="sm"
                   isLoading={ordersQuery.isFetching}
                   onClick={() => void ordersQuery.refetch()}
-                  leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+                  leftIcon={
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  }
                 >
                   Refresh Orders
                 </Button>
               </div>
 
               {ordersQuery.isLoading ? (
-                <p className="py-10 text-center text-sm text-text-muted">Loading orders...</p>
+                <p className="py-10 text-center text-sm text-text-muted">
+                  Loading orders...
+                </p>
               ) : ordersQuery.error ? (
                 <div className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive">
                   <AlertCircle className="h-5 w-5" aria-hidden="true" />
                   <p>{getErrorMessage(ordersQuery.error)}</p>
-                  <Button variant="outline" size="sm" onClick={() => void ordersQuery.refetch()}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => void ordersQuery.refetch()}
+                  >
                     Retry
                   </Button>
                 </div>
@@ -822,7 +885,11 @@ export default function OperatorDashboardPage() {
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant={PAYMENT_STATUS_STYLES[order.paymentStatus]}>
+                            <Badge
+                              variant={
+                                PAYMENT_STATUS_STYLES[order.paymentStatus]
+                              }
+                            >
                               {order.paymentStatus.replace("_", " ")}
                             </Badge>
                             <Badge variant={ORDER_STATUS_STYLES[order.status]}>
@@ -835,23 +902,39 @@ export default function OperatorDashboardPage() {
                           <div>
                             <dt className="text-xs text-text-muted">Buyer</dt>
                             <dd className="font-medium">{order.buyerName}</dd>
-                            <dd className="text-xs text-text-muted">{order.buyerPhone}</dd>
-                            <dd className="text-xs text-text-muted">{order.buyerEmail}</dd>
+                            <dd className="text-xs text-text-muted">
+                              {order.buyerPhone}
+                            </dd>
+                            <dd className="text-xs text-text-muted">
+                              {order.buyerEmail}
+                            </dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-text-muted">Delivery</dt>
-                            <dd className="font-medium">{order.deliveryDistrict}</dd>
-                            <dd className="text-xs text-text-muted">{order.deliveryAddress}</dd>
+                            <dt className="text-xs text-text-muted">
+                              Delivery
+                            </dt>
+                            <dd className="font-medium">
+                              {order.deliveryDistrict}
+                            </dd>
+                            <dd className="text-xs text-text-muted">
+                              {order.deliveryAddress}
+                            </dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-text-muted">Quantity</dt>
-                            <dd className="font-medium">{formatWeight(order.quantityKg)}</dd>
+                            <dt className="text-xs text-text-muted">
+                              Quantity
+                            </dt>
+                            <dd className="font-medium">
+                              {formatWeight(order.quantityKg)}
+                            </dd>
                             <dd className="text-xs text-text-muted">
                               {formatCurrency(order.pricePerKg)} / kg
                             </dd>
                           </div>
                           <div>
-                            <dt className="text-xs text-text-muted">Total (incl. delivery)</dt>
+                            <dt className="text-xs text-text-muted">
+                              Total (incl. delivery)
+                            </dt>
                             <dd className="text-base font-semibold text-primary">
                               {formatCurrency(order.totalAmount)}
                             </dd>
@@ -873,7 +956,9 @@ export default function OperatorDashboardPage() {
                                   canDispatch ? "dispatched" : "delivered",
                                 )
                               }
-                              leftIcon={<Truck className="h-4 w-4" aria-hidden="true" />}
+                              leftIcon={
+                                <Truck className="h-4 w-4" aria-hidden="true" />
+                              }
                             >
                               {canDispatch ? "Dispatch" : "Mark Delivered"}
                             </Button>
@@ -899,14 +984,22 @@ export default function OperatorDashboardPage() {
           <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border-subtle bg-surface p-6 shadow-lg">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="batch-form-title" className="text-xl font-bold text-text-main">
+                <h2
+                  id="batch-form-title"
+                  className="text-xl font-bold text-text-main"
+                >
                   {editingBatch ? "Edit Harvest Batch" : "New Harvest Batch"}
                 </h2>
                 <p className="mt-1 text-sm text-text-muted">
                   Fields marked with * are required by the backend.
                 </p>
               </div>
-              <Button variant="ghost" size="sm" onClick={closeForm} aria-label="Close batch form">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={closeForm}
+                aria-label="Close batch form"
+              >
                 <X className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
@@ -915,7 +1008,11 @@ export default function OperatorDashboardPage() {
               <div className="mt-4 flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
                 <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{getErrorMessage(cropsQuery.error)}</span>
-                <Button variant="ghost" size="sm" onClick={() => void cropsQuery.refetch()}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void cropsQuery.refetch()}
+                >
                   Retry
                 </Button>
               </div>
@@ -923,7 +1020,10 @@ export default function OperatorDashboardPage() {
 
             {formError && (
               <div className="mt-4 flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle
+                  className="h-4 w-4 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>{formError}</span>
               </div>
             )}
@@ -936,7 +1036,10 @@ export default function OperatorDashboardPage() {
                   disabled={Boolean(editingBatch) || cropsQuery.isLoading}
                   value={form.cropId}
                   onChange={(event) =>
-                    setForm((current) => ({ ...current, cropId: event.target.value }))
+                    setForm((current) => ({
+                      ...current,
+                      cropId: event.target.value,
+                    }))
                   }
                   className={INPUT_CLASS}
                 >
@@ -958,7 +1061,10 @@ export default function OperatorDashboardPage() {
                   maxLength={150}
                   value={form.title}
                   onChange={(event) =>
-                    setForm((current) => ({ ...current, title: event.target.value }))
+                    setForm((current) => ({
+                      ...current,
+                      title: event.target.value,
+                    }))
                   }
                   placeholder="Fresh harvest from our farm"
                   className={INPUT_CLASS}
@@ -974,7 +1080,10 @@ export default function OperatorDashboardPage() {
                   rows={3}
                   value={form.description}
                   onChange={(event) =>
-                    setForm((current) => ({ ...current, description: event.target.value }))
+                    setForm((current) => ({
+                      ...current,
+                      description: event.target.value,
+                    }))
                   }
                   placeholder="Describe the harvest, quality, and packaging"
                   className={INPUT_CLASS}
@@ -988,7 +1097,10 @@ export default function OperatorDashboardPage() {
                   required
                   value={form.imageUrl}
                   onChange={(event) =>
-                    setForm((current) => ({ ...current, imageUrl: event.target.value }))
+                    setForm((current) => ({
+                      ...current,
+                      imageUrl: event.target.value,
+                    }))
                   }
                   placeholder="https://example.com/harvest.jpg"
                   className={INPUT_CLASS}
@@ -1005,7 +1117,10 @@ export default function OperatorDashboardPage() {
                     maxLength={100}
                     value={form.district}
                     onChange={(event) =>
-                      setForm((current) => ({ ...current, district: event.target.value }))
+                      setForm((current) => ({
+                        ...current,
+                        district: event.target.value,
+                      }))
                     }
                     placeholder="e.g. Dhaka"
                     className={INPUT_CLASS}
@@ -1019,14 +1134,18 @@ export default function OperatorDashboardPage() {
                     required
                     value={form.harvestDate}
                     onChange={(event) =>
-                      setForm((current) => ({ ...current, harvestDate: event.target.value }))
+                      setForm((current) => ({
+                        ...current,
+                        harvestDate: event.target.value,
+                      }))
                     }
                     className={INPUT_CLASS}
                   />
                 </label>
 
                 <label className="block text-sm font-medium text-text-main">
-                  Total Quantity (kg) <span className="text-destructive">*</span>
+                  Total Quantity (kg){" "}
+                  <span className="text-destructive">*</span>
                   <input
                     type="number"
                     inputMode="numeric"
@@ -1035,7 +1154,10 @@ export default function OperatorDashboardPage() {
                     required
                     value={form.totalKg}
                     onChange={(event) =>
-                      setForm((current) => ({ ...current, totalKg: event.target.value }))
+                      setForm((current) => ({
+                        ...current,
+                        totalKg: event.target.value,
+                      }))
                     }
                     className={INPUT_CLASS}
                   />
@@ -1051,7 +1173,10 @@ export default function OperatorDashboardPage() {
                     required
                     value={form.pricePerKg}
                     onChange={(event) =>
-                      setForm((current) => ({ ...current, pricePerKg: event.target.value }))
+                      setForm((current) => ({
+                        ...current,
+                        pricePerKg: event.target.value,
+                      }))
                     }
                     className={INPUT_CLASS}
                   />
@@ -1067,14 +1192,18 @@ export default function OperatorDashboardPage() {
                     required
                     value={form.minOrderKg}
                     onChange={(event) =>
-                      setForm((current) => ({ ...current, minOrderKg: event.target.value }))
+                      setForm((current) => ({
+                        ...current,
+                        minOrderKg: event.target.value,
+                      }))
                     }
                     className={INPUT_CLASS}
                   />
                 </label>
 
                 <label className="block text-sm font-medium text-text-main">
-                  Delivery Charge (BDT) <span className="text-destructive">*</span>
+                  Delivery Charge (BDT){" "}
+                  <span className="text-destructive">*</span>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -1083,7 +1212,10 @@ export default function OperatorDashboardPage() {
                     required
                     value={form.deliveryCharge}
                     onChange={(event) =>
-                      setForm((current) => ({ ...current, deliveryCharge: event.target.value }))
+                      setForm((current) => ({
+                        ...current,
+                        deliveryCharge: event.target.value,
+                      }))
                     }
                     className={INPUT_CLASS}
                   />
