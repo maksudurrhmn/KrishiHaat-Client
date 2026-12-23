@@ -46,7 +46,7 @@ export function HowItWorks() {
           description="Three straightforward steps connect your table to the season's freshest harvests."
         />
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
+        <div className="kh-reveal-grid mt-12 grid gap-6 md:grid-cols-3">
           {STEPS.map(({ step, title, description, icon: Icon }) => (
             <article
               key={step}

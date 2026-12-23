@@ -551,7 +551,7 @@ export default function OperatorDashboardPage() {
                 aria-label="Dismiss message"
                 className="shrink-0"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-4 w-4 cursor-pointer" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -748,7 +748,9 @@ export default function OperatorDashboardPage() {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-text-muted">Delivery charge</dt>
+                          <dt className="text-text-muted">
+                            Delivery charge / kg
+                          </dt>
                           <dd className="font-semibold text-text-main">
                             {formatCurrency(batch.deliveryCharge)}
                           </dd>
@@ -1205,7 +1207,7 @@ export default function OperatorDashboardPage() {
                 </label>
 
                 <label className="block text-sm font-medium text-text-main">
-                  Delivery Charge (BDT){" "}
+                  Delivery Charge / kg (BDT){" "}
                   <span className="text-destructive">*</span>
                   <input
                     type="number"

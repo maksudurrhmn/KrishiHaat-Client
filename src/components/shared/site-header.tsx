@@ -47,7 +47,20 @@ export function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [hash, setHash] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncHash = () => setHash(window.location.hash);
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, [pathname]);
+
+  const isActive = (href: string) =>
+    href.startsWith("/#")
+      ? pathname === "/" && hash === href.slice(1)
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   const closeMenu = () => setIsMenuOpen(false);
   const closeUserMenu = () => setIsUserMenuOpen(false);
@@ -183,15 +196,24 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          {NAV_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={navHref(link.href)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-surface-hover hover:text-text-main"
-            >
-              {link.label}
-            </Link>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={navHref(link.href)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-surface-hover hover:text-text-main",
+                  active
+                    ? "bg-accent-light font-semibold text-primary"
+                    : "text-text-muted",
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -235,16 +257,25 @@ export function SiteHeader() {
       >
         <Container className="py-4">
           <nav aria-label="Mobile" className="flex flex-col gap-1">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={navHref(link.href)}
-                onClick={closeMenu}
-                className="rounded-lg px-3 py-2.5 text-sm font-medium text-text-main transition-colors hover:bg-surface-hover"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const active = isActive(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={navHref(link.href)}
+                  onClick={closeMenu}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-surface-hover",
+                    active
+                      ? "bg-accent-light font-semibold text-primary"
+                      : "text-text-main",
+                  )}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
             {!isAuthPending && !isAuthenticated && (
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <ButtonLink href="/login" variant="outline" size="md" onClick={closeMenu} className="w-full">

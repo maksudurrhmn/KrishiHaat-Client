@@ -73,3 +73,61 @@
     }
   }
 }
+
+@keyframes kh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ponytail: CSS-only animations; no animation dependency or client JS needed. */
+.kh-enter {
+  animation: kh-rise 500ms ease-out both;
+}
+.kh-enter-2 {
+  animation-delay: 90ms;
+}
+.kh-enter-3 {
+  animation-delay: 180ms;
+}
+.kh-enter-4 {
+  animation-delay: 270ms;
+}
+
+@supports (animation-timeline: view()) {
+  .kh-reveal-grid > * {
+    animation: kh-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 25%;
+  }
+  .kh-reveal-grid > :nth-child(2) {
+    animation-range: entry 5% cover 30%;
+  }
+  .kh-reveal-grid > :nth-child(3) {
+    animation-range: entry 10% cover 35%;
+  }
+  .kh-reveal-grid > :nth-child(4) {
+    animation-range: entry 15% cover 40%;
+  }
+  .kh-reveal-grid > :nth-child(5) {
+    animation-range: entry 20% cover 45%;
+  }
+  .kh-reveal-grid > :nth-child(6) {
+    animation-range: entry 25% cover 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kh-enter,
+  .kh-enter-2,
+  .kh-enter-3,
+  .kh-enter-4,
+  .kh-reveal-grid > * {
+    animation: none;
+  }
+}

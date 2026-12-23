@@ -1,12 +1,12 @@
-import { Badge, Button, Container } from "@/components/ui";
-import { Clock, Sprout } from "lucide-react";
+import { Badge, ButtonLink, Container } from "@/components/ui";
+import { ArrowRight, Sprout } from "lucide-react";
 import Image from "next/image";
 
 export function FarmerCta() {
   return (
     <section id="farmers" className="scroll-mt-24 bg-background py-16 sm:py-20">
       <Container>
-        <div className="grid overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-lg lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="kh-reveal-grid grid overflow-hidden rounded-3xl bg-primary text-primary-foreground shadow-lg lg:grid-cols-[1.05fr_0.95fr]">
           <div className="flex flex-col justify-center p-8 sm:p-10 lg:p-14">
             <Badge
               variant="accent"
@@ -26,18 +26,17 @@ export function FarmerCta() {
               plan with confidence.
             </p>
 
-            <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-              <Button
-                type="button"
+            <div className="mt-8 flex flex-col items-start gap-3">
+              <ButtonLink
+                href="/register"
                 variant="secondary"
                 size="lg"
-                disabled
-                leftIcon={<Clock className="h-4 w-4" aria-hidden="true" />}
+                rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
               >
-                Farmer Onboarding Coming Soon
-              </Button>
+                Start Selling Your Harvest
+              </ButtonLink>
               <p className="text-sm text-primary-foreground/75">
-                Registration is not open yet.
+                Choose <strong className="font-medium">Farm Operator</strong> when you register.
               </p>
             </div>
           </div>

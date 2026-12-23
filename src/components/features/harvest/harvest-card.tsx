@@ -36,7 +36,7 @@ export function HarvestCard({ batch, action = "details", onOrder, detailHref }: 
             <p className="text-xs font-semibold uppercase tracking-wider text-accent">
               {batch.cropName} · {batch.category}
             </p>
-            <h3 className="mt-1 text-lg font-semibold leading-snug text-text-main">
+            <h3 className="mt-1 line-clamp-2 text-lg font-semibold leading-snug text-text-main">
               <Link href={href} className="hover:underline">{batch.title}</Link>
             </h3>
           </div>
@@ -45,7 +45,7 @@ export function HarvestCard({ batch, action = "details", onOrder, detailHref }: 
             <span className="block text-xs font-normal text-text-muted">per kg</span>
           </p>
         </div>
-        <dl className="mt-4 space-y-2 border-t border-border-subtle pt-4 text-sm text-text-muted">
+        <dl className="mt-4 mb-4 space-y-2 border-t border-border-subtle pt-4 text-sm text-text-muted">
           <div className="flex items-center gap-2">
             <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <dt className="sr-only">District</dt>
@@ -62,7 +62,7 @@ export function HarvestCard({ batch, action = "details", onOrder, detailHref }: 
             <dd>Operator: {batch.operatorName}</dd>
           </div>
         </dl>
-        <div className="mt-4 flex items-center justify-between border-t border-border-subtle pt-4 text-sm">
+        <div className="mt-auto flex items-center justify-between border-t border-border-subtle pt-4 text-sm">
           <span>
             Available: <strong className="text-text-main">{formatWeight(batch.availableKg)}</strong>
             <span className="block text-xs text-text-muted">

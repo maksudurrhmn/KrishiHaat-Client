@@ -21,24 +21,24 @@ export function HeroSection() {
 
       <Container className="relative grid items-center gap-14 py-14 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
         <div className="max-w-2xl">
-          <Badge variant="accent" className="gap-1.5 px-3 py-1 text-xs">
+          <Badge variant="accent" className="kh-enter gap-1.5 px-3 py-1 text-xs">
             <Sprout className="h-3.5 w-3.5" aria-hidden="true" />
             Farm-to-home harvest pre-orders
           </Badge>
 
-          <h1 className="mt-6 text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-text-main sm:text-5xl lg:text-6xl">
+          <h1 className="kh-enter kh-enter-2 mt-6 text-balance text-4xl font-semibold leading-[1.08] tracking-tight text-text-main sm:text-5xl lg:text-6xl">
             Fresh From the Farm,{" "}
             <span className="text-primary">Straight to Your Home.</span>
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-7 text-text-muted sm:text-lg sm:leading-8">
+          <p className="kh-enter kh-enter-3 mt-6 max-w-xl text-base leading-7 text-text-muted sm:text-lg sm:leading-8">
             Preorder upcoming harvests directly from verified farming
             communities. KrishiHaat connects you with local growers — so every
             meal starts with fresh, traceable produce and fair support for the
             people who grow it.
           </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="kh-enter kh-enter-4 mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <ButtonLink
               href="/harvests"
               size="lg"
@@ -77,7 +77,7 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-md lg:mr-0 lg:ml-auto">
+        <div className="kh-enter kh-enter-2 relative mx-auto w-full max-w-md lg:mr-0 lg:ml-auto">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-border-subtle bg-surface shadow-xl">
             <Image
               src="/images/hero-farmer.jpg"
@@ -89,7 +89,7 @@ export function HeroSection() {
             />
           </div>
 
-          <div className="absolute bottom-4 left-4 right-4 rounded-2xl border border-border-subtle bg-surface/95 p-4 shadow-lg backdrop-blur-sm sm:bottom-6 sm:left-6 sm:right-auto sm:w-64">
+          <div className="kh-enter kh-enter-4 absolute bottom-4 left-4 right-4 rounded-2xl border border-border-subtle bg-surface/95 p-4 shadow-lg backdrop-blur-sm sm:bottom-6 sm:left-6 sm:right-auto sm:w-64">
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-light text-accent">
                 <Leaf className="h-5 w-5" aria-hidden="true" />
