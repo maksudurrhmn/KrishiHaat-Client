@@ -4,7 +4,7 @@ import { HarvestCard } from "@/components/features/harvest/harvest-card";
 import { Button, ButtonLink, Container, SectionHeading } from "@/components/ui";
 import { apiClient } from "@/lib/api/client";
 import type { Batch } from "@/types";
-import { AlertCircle, ArrowDown, ArrowRight } from "lucide-react";
+import { AlertCircle, ArrowRight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function FeaturedHarvests() {
