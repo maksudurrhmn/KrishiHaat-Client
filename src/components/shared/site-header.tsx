@@ -27,8 +27,8 @@ const NAV_LINKS = [
 
 function dashboardHref(role?: string) {
   if (role === "admin") return "/admin";
-  if (role === "operator") return "/operator";
-  return "/buyer";
+  if (role === "operator") return "/dashboard/operator";
+  return "/dashboard/user";
 }
 
 function initials(name?: string) {
@@ -152,7 +152,7 @@ export function SiteHeader() {
           </Link>
           <Link
             role="menuitem"
-            href="/profile"
+            href="/dashboard/profile"
             onClick={closeUserMenu}
             className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-main hover:bg-surface-hover"
           >
@@ -292,7 +292,7 @@ export function SiteHeader() {
                 <Link href={dashboardHref(user.role)} onClick={closeMenu} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-main hover:bg-surface-hover">
                   My Dashboard
                 </Link>
-                <Link href="/profile" onClick={closeMenu} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-main hover:bg-surface-hover">
+                <Link href="/dashboard/profile" onClick={closeMenu} className="block rounded-lg px-3 py-2.5 text-sm font-medium text-text-main hover:bg-surface-hover">
                   My Profile
                 </Link>
                 <button

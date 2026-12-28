@@ -10,5 +10,5 @@ export default async function StripeReturnPage({
   params: Promise<{ status: string }>;
 }) {
   await params;
-  redirect("/buyer#orders");
+  redirect("/dashboard/user/orders");
 }

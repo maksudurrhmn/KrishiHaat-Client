@@ -21,9 +21,9 @@ export default function DashboardGatePage() {
     if (user.role === "admin") {
       router.replace("/admin");
     } else if (user.role === "operator") {
-      router.replace("/operator");
+      router.replace("/dashboard/operator");
     } else {
-      router.replace("/buyer");
+      router.replace("/dashboard/user");
     }
   }, [isAuthenticated, isAuthPending, router, user]);
 

@@ -90,7 +90,9 @@ export default function RegisterPage() {
         return;
       }
 
-      router.replace(role === "operator" ? "/operator" : "/buyer");
+      router.replace(
+        role === "operator" ? "/dashboard/operator" : "/buyer",
+      );
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : "An unexpected registration error occurred.",
