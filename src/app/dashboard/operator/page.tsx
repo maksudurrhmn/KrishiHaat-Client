@@ -81,7 +81,12 @@ export default function OperatorOverviewPage() {
                 Add Batch
               </ButtonLink>
             )}
-            <ButtonLink href="/" variant="outline" size="md">
+            <ButtonLink
+              href="/harvests"
+              variant="outline"
+              size="md"
+              leftIcon={<Sprout className="h-4 w-4" aria-hidden="true" />}
+            >
               View Marketplace
             </ButtonLink>
           </div>

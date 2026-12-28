@@ -206,7 +206,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       restrictedPrefix !== null &&
       ROLE_PREFIXES[user.role] !== restrictedPrefix
     ) {
-      // ponytail: admin still serves the legacy dashboard until migrated.
       router.replace(LEGACY_DASHBOARDS[user.role]);
     }
   }, [isAuthPending, isAuthenticated, pathname, restrictedPrefix, router, user]);

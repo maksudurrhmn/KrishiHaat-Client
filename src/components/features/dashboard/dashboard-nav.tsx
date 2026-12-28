@@ -25,7 +25,6 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   admin: "Administrator",
 };
 
-// Buyer and operator are migrated; admin still serves the legacy dashboard.
 export const ROLE_PREFIXES: Record<UserRole, string> = {
   user: "/dashboard/user",
   operator: "/dashboard/operator",
@@ -35,7 +34,7 @@ export const ROLE_PREFIXES: Record<UserRole, string> = {
 export const LEGACY_DASHBOARDS: Record<UserRole, string> = {
   user: "/dashboard/user",
   operator: "/dashboard/operator",
-  admin: "/admin",
+  admin: "/dashboard/admin",
 };
 
 const ROLE_NAV: Record<UserRole, readonly DashboardNavItem[]> = {
@@ -68,9 +67,9 @@ const ROLE_NAV: Record<UserRole, readonly DashboardNavItem[]> = {
   ],
   admin: [
     { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
-    { label: "Manage Crops", href: "/dashboard/admin/crops", icon: Wheat },
-    { label: "Manage Users", href: "/dashboard/admin/users", icon: Users },
-    { label: "All Batches", href: "/dashboard/admin/batches", icon: Package },
+    { label: "Crops", href: "/dashboard/admin/crops", icon: Wheat },
+    { label: "Users", href: "/dashboard/admin/users", icon: Users },
+    { label: "Batches", href: "/dashboard/admin/batches", icon: Package },
     {
       label: "Transactions",
       href: "/dashboard/admin/transactions",

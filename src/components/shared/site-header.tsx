@@ -26,7 +26,7 @@ const NAV_LINKS = [
 ] as const;
 
 function dashboardHref(role?: string) {
-  if (role === "admin") return "/admin";
+  if (role === "admin") return "/dashboard/admin";
   if (role === "operator") return "/dashboard/operator";
   return "/dashboard/user";
 }
