@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/providers/auth-provider";
+import { ROLE_PREFIXES } from "@/components/features/dashboard/dashboard-nav";
 import { Container } from "@/components/ui";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -18,13 +19,7 @@ export default function DashboardGatePage() {
       return;
     }
 
-    if (user.role === "admin") {
-      router.replace("/dashboard/admin");
-    } else if (user.role === "operator") {
-      router.replace("/dashboard/operator");
-    } else {
-      router.replace("/dashboard/user");
-    }
+    router.replace(ROLE_PREFIXES[user.role]);
   }, [isAuthenticated, isAuthPending, router, user]);
 
   return (

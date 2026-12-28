@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/providers/auth-provider";
+import { ROLE_PREFIXES } from "@/components/features/dashboard/dashboard-nav";
 import { Button, Container } from "@/components/ui";
 import { Sprout, Eye, EyeOff, Store, User, ArrowRight, AlertCircle } from "lucide-react";
 import Link from "next/link";
@@ -91,7 +92,7 @@ export default function RegisterPage() {
       }
 
       router.replace(
-        role === "operator" ? "/dashboard/operator" : "/buyer",
+        role === "operator" ? ROLE_PREFIXES.operator : ROLE_PREFIXES.user,
       );
     } catch (error) {
       setErrorMessage(

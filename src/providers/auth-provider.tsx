@@ -47,7 +47,6 @@ export type SignOutResult = Awaited<ReturnType<typeof authClient.signOut>>;
 export interface AuthContextValue {
   user: AuthUser | null;
   session: AuthSession | null;
-  isPending: boolean;
   isAuthPending: boolean;
   isAuthenticated: boolean;
   signIn: (input: SignInInput) => Promise<SignInResult>;
@@ -547,7 +546,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     () => ({
       user: visibleUser,
       session: visibleSession,
-      isPending: isAuthPending,
       isAuthPending,
       isAuthenticated,
       signIn,

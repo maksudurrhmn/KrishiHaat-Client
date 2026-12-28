@@ -1,14 +1,18 @@
 "use client";
 
+import { useAdminAnalytics } from "@/components/features/dashboard/admin-data";
 import {
   formatLabel,
-  getErrorMessage,
   ORDER_STATUS_STYLES,
   PAYMENT_STATUS_STYLES,
-  useAdminAnalytics,
-} from "@/components/features/dashboard/admin-data";
+} from "@/components/features/dashboard/dashboard-shared";
 import { Badge, Button, ButtonLink } from "@/components/ui";
-import { formatCurrency, formatDate, formatWeight } from "@/lib/utils";
+import {
+  formatCurrency,
+  formatDate,
+  formatWeight,
+  getErrorMessage,
+} from "@/lib/utils";
 import { AlertCircle, RefreshCw, Sprout } from "lucide-react";
 
 export default function AdminOverviewPage() {

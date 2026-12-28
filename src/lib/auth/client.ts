@@ -22,7 +22,7 @@ export class AuthConfigurationError extends Error {
  * Better Auth from receiving a partial path (it does not append `/api/auth`
  * when a path is already present) or producing a doubled path.
  */
-export function normalizeAuthBaseUrl(apiBaseUrl: string | undefined): string {
+function normalizeAuthBaseUrl(apiBaseUrl: string | undefined): string {
   const trimmedUrl = apiBaseUrl?.trim();
 
   if (!trimmedUrl) {

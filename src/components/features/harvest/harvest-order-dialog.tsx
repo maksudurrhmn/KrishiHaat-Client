@@ -1,15 +1,13 @@
 "use client";
 
 import { Button } from "@/components/ui";
-import { ApiClientError, apiClient } from "@/lib/api/client";
+import { apiClient } from "@/lib/api/client";
 import { authClient } from "@/lib/auth/client";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import type { Batch, Order } from "@/types";
 import { AlertCircle } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
-
-const getErrorMessage = (e: unknown) => (e instanceof ApiClientError || e instanceof Error ? e.message : "Something went wrong. Please try again.");
 
 export function HarvestOrderDialog({ batch, onClose }: { batch: Batch; onClose: () => void }) {
   const { user } = useAuth();

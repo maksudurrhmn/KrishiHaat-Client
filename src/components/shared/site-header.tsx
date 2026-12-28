@@ -2,7 +2,9 @@
 
 import { ButtonLink, Container } from "@/components/ui";
 import { useAuth } from "@/providers/auth-provider";
-import { cn } from "@/lib/utils";
+import { ROLE_PREFIXES } from "@/components/features/dashboard/dashboard-nav";
+import { cn, initials } from "@/lib/utils";
+import type { UserRole } from "@/types";
 import {
   ArrowRight,
   ChevronDown,
@@ -26,18 +28,7 @@ const NAV_LINKS = [
 ] as const;
 
 function dashboardHref(role?: string) {
-  if (role === "admin") return "/dashboard/admin";
-  if (role === "operator") return "/dashboard/operator";
-  return "/dashboard/user";
-}
-
-function initials(name?: string) {
-  return (name || "U")
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() ?? "")
-    .join("") || "U";
+  return ROLE_PREFIXES[role as UserRole] ?? ROLE_PREFIXES.user;
 }
 
 export function SiteHeader() {

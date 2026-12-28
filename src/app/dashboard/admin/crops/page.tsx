@@ -1,13 +1,11 @@
 "use client";
 
-import {
-  getErrorMessage,
-  INPUT_CLASS,
-  useAdminCrops,
-} from "@/components/features/dashboard/admin-data";
+import { useAdminCrops } from "@/components/features/dashboard/admin-data";
+import { INPUT_CLASS } from "@/components/features/dashboard/dashboard-shared";
 import { Badge, Button } from "@/components/ui";
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { CROP_CATEGORIES } from "@/lib/constants";
+import { getErrorMessage } from "@/lib/utils";
 import type { Crop, CropCategory } from "@/types";
 import {
   AlertCircle,

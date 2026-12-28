@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  getErrorMessage,
   useOperatorAccess,
   useOperatorBatches,
   useOperatorOrders,
 } from "@/components/features/dashboard/operator-data";
 import { OperatorVerificationBanner } from "@/components/features/dashboard/operator-verification-banner";
 import { Badge, Button, ButtonLink } from "@/components/ui";
+import { getErrorMessage } from "@/lib/utils";
 import { AlertCircle, Plus, Sprout } from "lucide-react";
 
 export default function OperatorOverviewPage() {

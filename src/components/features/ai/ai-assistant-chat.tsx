@@ -1,7 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui";
-import { ApiClientError, apiClient } from "@/lib/api/client";
+import { apiClient } from "@/lib/api/client";
+import { getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { AlertCircle, Bot, Loader2, Send, Trash2, User } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -15,12 +16,6 @@ const SUGGESTIONS = [
   "Give basic tomato cultivation tips for Bangladesh.",
   "Which vegetables are suitable for the winter season?",
 ];
-
-function getErrorMessage(e: unknown) {
-  if (e instanceof ApiClientError) return e.message;
-  if (e instanceof Error) return e.message;
-  return "Could not get an AI response. Please try again.";
-}
 
 export function AIAssistantChat() {
   const { isAuthenticated, isAuthPending } = useAuth();
@@ -55,7 +50,7 @@ export function AIAssistantChat() {
       setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", text: answer }]);
       queueMicrotask(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
     } catch (e) {
-      setError(getErrorMessage(e));
+      setError(getErrorMessage(e, "Could not get an AI response. Please try again."));
     } finally {
       inFlight.current = false;
       setLoading(false);

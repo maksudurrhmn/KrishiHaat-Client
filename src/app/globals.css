@@ -46,7 +46,6 @@
   --color-destructive-foreground: var(--destructive-foreground);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @layer base {

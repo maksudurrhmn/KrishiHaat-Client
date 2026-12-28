@@ -2,6 +2,7 @@
 
 import { useAuth } from "@/providers/auth-provider";
 import { Button, Container } from "@/components/ui";
+import { safeCallbackPath } from "@/lib/utils";
 import { Sprout, Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,7 +12,7 @@ function LoginForm() {
   const { signIn } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackURL = searchParams.get("callbackURL");
+  const callbackURL = safeCallbackPath(searchParams.get("callbackURL"));
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

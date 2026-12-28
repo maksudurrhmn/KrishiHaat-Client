@@ -2,23 +2,13 @@
 
 import { Badge, Button } from "@/components/ui";
 import { authClient } from "@/lib/auth/client";
+import { initials } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import type { AuthUser } from "@/types";
 import { AlertCircle, CheckCircle2, User } from "lucide-react";
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-
-function initials(name?: string) {
-  return (
-    (name || "U")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join("") || "U"
-  );
-}
 
 type FormState = {
   name: string;

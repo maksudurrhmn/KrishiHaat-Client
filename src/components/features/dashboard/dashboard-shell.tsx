@@ -1,7 +1,7 @@
 "use client";
 
 import { Badge, Button } from "@/components/ui";
-import { cn } from "@/lib/utils";
+import { cn, initials } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import type { UserRole } from "@/types";
 import {
@@ -26,23 +26,11 @@ import {
 } from "react";
 import {
   activeNavHref,
-  LEGACY_DASHBOARDS,
   type DashboardNavItem,
   navItemsForRole,
   ROLE_LABELS,
   ROLE_PREFIXES,
 } from "./dashboard-nav";
-
-function initials(name?: string) {
-  return (
-    (name || "U")
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join("") || "U"
-  );
-}
 
 function restrictedPrefixFor(pathname: string): string | null {
   return (
@@ -206,7 +194,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       restrictedPrefix !== null &&
       ROLE_PREFIXES[user.role] !== restrictedPrefix
     ) {
-      router.replace(LEGACY_DASHBOARDS[user.role]);
+      router.replace(ROLE_PREFIXES[user.role]);
     }
   }, [isAuthPending, isAuthenticated, pathname, restrictedPrefix, router, user]);
 

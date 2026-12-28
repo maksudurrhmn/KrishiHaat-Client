@@ -31,12 +31,6 @@ export const ROLE_PREFIXES: Record<UserRole, string> = {
   admin: "/dashboard/admin",
 };
 
-export const LEGACY_DASHBOARDS: Record<UserRole, string> = {
-  user: "/dashboard/user",
-  operator: "/dashboard/operator",
-  admin: "/dashboard/admin",
-};
-
 const ROLE_NAV: Record<UserRole, readonly DashboardNavItem[]> = {
   user: [
     { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard },

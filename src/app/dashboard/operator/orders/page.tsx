@@ -2,16 +2,22 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  getErrorMessage,
   ORDER_STATUS_STYLES,
   PAYMENT_STATUS_STYLES,
+} from "@/components/features/dashboard/dashboard-shared";
+import {
   useOperatorAccess,
   useOperatorOrders,
 } from "@/components/features/dashboard/operator-data";
 import { OperatorVerificationBanner } from "@/components/features/dashboard/operator-verification-banner";
 import { Badge, Button } from "@/components/ui";
 import { apiClient } from "@/lib/api/client";
-import { formatCurrency, formatDate, formatWeight } from "@/lib/utils";
+import {
+  formatCurrency,
+  formatDate,
+  formatWeight,
+  getErrorMessage,
+} from "@/lib/utils";
 import type { Order } from "@/types";
 import {
   AlertCircle,

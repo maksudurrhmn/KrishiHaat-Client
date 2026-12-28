@@ -1,11 +1,8 @@
 "use client";
 
-import {
-  getErrorMessage,
-  useBuyerOrders,
-} from "@/components/features/dashboard/buyer-orders-query";
+import { useBuyerOrders } from "@/components/features/dashboard/buyer-orders-query";
 import { Button, ButtonLink } from "@/components/ui";
-import { formatCurrency, formatWeight } from "@/lib/utils";
+import { formatCurrency, formatWeight, getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { AlertCircle, Sprout } from "lucide-react";
 

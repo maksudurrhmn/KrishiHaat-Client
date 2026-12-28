@@ -2,15 +2,11 @@
 
 import { HarvestCard } from "@/components/features/harvest/harvest-card";
 import { Button } from "@/components/ui";
-import { ApiClientError, apiClient } from "@/lib/api/client";
+import { apiClient } from "@/lib/api/client";
+import { getErrorMessage } from "@/lib/utils";
 import type { Batch } from "@/types";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-
-const getErrorMessage = (error: unknown): string =>
-  error instanceof ApiClientError || error instanceof Error
-    ? error.message
-    : "Something went wrong. Please try again.";
 
 export function HarvestBrowser({ initialBatches, limit }: { initialBatches?: Batch[]; limit?: number }) {
   const [batches, setBatches] = useState<Batch[]>(initialBatches ?? []);

@@ -4,7 +4,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { BatchForm } from "@/components/features/dashboard/operator-batch-form";
 import {
   canDeleteBatch,
-  getErrorMessage,
   useOperatorAccess,
   useOperatorBatches,
   useOperatorOrders,
@@ -12,7 +11,12 @@ import {
 import { OperatorVerificationBanner } from "@/components/features/dashboard/operator-verification-banner";
 import { Badge, Button, ButtonLink } from "@/components/ui";
 import { apiClient } from "@/lib/api/client";
-import { formatCurrency, formatDate, formatWeight } from "@/lib/utils";
+import {
+  formatCurrency,
+  formatDate,
+  formatWeight,
+  getErrorMessage,
+} from "@/lib/utils";
 import type { Batch } from "@/types";
 import {
   AlertCircle,

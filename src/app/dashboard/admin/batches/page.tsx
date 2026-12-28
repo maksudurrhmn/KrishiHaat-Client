@@ -1,11 +1,13 @@
 "use client";
 
-import {
-  getErrorMessage,
-  useAdminBatches,
-} from "@/components/features/dashboard/admin-data";
+import { useAdminBatches } from "@/components/features/dashboard/admin-data";
 import { Badge, Button } from "@/components/ui";
-import { formatCurrency, formatDate, formatWeight } from "@/lib/utils";
+import {
+  formatCurrency,
+  formatDate,
+  formatWeight,
+  getErrorMessage,
+} from "@/lib/utils";
 import type { BatchStatus } from "@/types";
 import { AlertCircle, RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";

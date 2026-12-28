@@ -1,14 +1,22 @@
 "use client";
 
 import {
-  getErrorMessage,
   useBuyerOrderPayment,
   useBuyerOrders,
 } from "@/components/features/dashboard/buyer-orders-query";
+import {
+  batchQueryOptions,
+  ORDER_STATUS_STYLES,
+  PAYMENT_STATUS_STYLES,
+} from "@/components/features/dashboard/dashboard-shared";
 import { Badge, Button, ButtonLink } from "@/components/ui";
-import { apiClient } from "@/lib/api/client";
-import { formatCurrency, formatDate, formatWeight } from "@/lib/utils";
-import type { Batch, Order, OrderPaymentStatus, OrderStatus } from "@/types";
+import {
+  formatCurrency,
+  formatDate,
+  formatWeight,
+  getErrorMessage,
+} from "@/lib/utils";
+import type { Batch, Order } from "@/types";
 import { useQueries } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -18,27 +26,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useMemo, useState } from "react";
-
-const ORDER_STATUS_STYLES: Record<
-  OrderStatus,
-  "primary" | "accent" | "neutral" | "destructive"
-> = {
-  pending: "neutral",
-  confirmed: "accent",
-  dispatched: "primary",
-  delivered: "primary",
-  failed: "destructive",
-  cancelled: "destructive",
-};
-
-const PAYMENT_STATUS_STYLES: Record<
-  OrderPaymentStatus,
-  "primary" | "accent" | "neutral" | "destructive"
-> = {
-  unpaid: "neutral",
-  paid: "accent",
-  refund_pending: "destructive",
-};
 
 const FILTERS = [
   "all",
@@ -96,13 +83,7 @@ export default function UserOrdersPage() {
   );
 
   const batchQueries = useQueries({
-    queries: batchIds.map((id) => ({
-      queryKey: ["batch", id],
-      queryFn: async () => {
-        const response = await apiClient.get<Batch>(`/api/batches/${id}`);
-        return response.data;
-      },
-    })),
+    queries: batchIds.map((id) => batchQueryOptions(id)),
   });
 
   const batchById = useMemo(

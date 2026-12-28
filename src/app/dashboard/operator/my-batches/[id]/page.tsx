@@ -1,18 +1,22 @@
 "use client";
 
 import {
-  getErrorMessage,
   ORDER_STATUS_STYLES,
   PAYMENT_STATUS_STYLES,
+  useBatch,
+} from "@/components/features/dashboard/dashboard-shared";
+import {
   useOperatorAccess,
   useOperatorOrders,
 } from "@/components/features/dashboard/operator-data";
 import { OperatorVerificationBanner } from "@/components/features/dashboard/operator-verification-banner";
 import { Badge, Button, ButtonLink } from "@/components/ui";
-import { apiClient } from "@/lib/api/client";
-import { formatCurrency, formatDate, formatWeight } from "@/lib/utils";
-import type { Batch } from "@/types";
-import { useQuery } from "@tanstack/react-query";
+import {
+  formatCurrency,
+  formatDate,
+  formatWeight,
+  getErrorMessage,
+} from "@/lib/utils";
 import { AlertCircle, ArrowLeft, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -20,14 +24,7 @@ import { useParams } from "next/navigation";
 export default function OperatorBatchDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const { isOperator } = useOperatorAccess();
-  const batchQuery = useQuery({
-    queryKey: ["batch", id],
-    queryFn: async () => {
-      const response = await apiClient.get<Batch>(`/api/batches/${id}`);
-      return response.data ?? null;
-    },
-    enabled: Boolean(id),
-  });
+  const batchQuery = useBatch(id);
   const ordersQuery = useOperatorOrders(isOperator);
 
   const batch = batchQuery.data;

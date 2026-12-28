@@ -6,21 +6,6 @@ export type UserRole = "user" | "operator" | "admin";
 
 export type OperatorApplicationStatus = "pending" | "verified" | "rejected";
 
-export interface User {
-  _id: string;
-  id?: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  isVerified: boolean;
-  phone?: string;
-  district?: string;
-  address?: string;
-  farmName?: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
 /**
  * Authenticated user returned by the Better Auth session endpoints.
  *
@@ -143,35 +128,6 @@ export interface Order {
   status: OrderStatus;
   paymentStatus: OrderPaymentStatus;
   tranId: string;
-  createdAt?: string;
-  updatedAt?: string;
-}
-
-// ==========================================
-// Payment Types
-// ==========================================
-
-export type PaymentRecordStatus =
-  | "pending"
-  | "paid"
-  | "failed"
-  | "cancelled"
-  | "refunded";
-
-export interface Payment {
-  _id: string;
-  orderId: string | Order;
-  batchId: string | Batch;
-  tranId: string;
-  sessionId: string;
-  amount: number;
-  currency: string;
-  status: PaymentRecordStatus;
-  buyerEmail: string;
-  operatorEmail: string;
-  cropName: string;
-  stripePaymentIntentId?: string | null;
-  paidAt?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }

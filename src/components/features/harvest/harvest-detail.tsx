@@ -2,8 +2,13 @@
 
 import { HarvestOrderDialog } from "@/components/features/harvest/harvest-order-dialog";
 import { Badge, Button, ButtonLink } from "@/components/ui";
-import { ApiClientError, apiClient } from "@/lib/api/client";
-import { formatCurrency, formatDate, formatWeight } from "@/lib/utils";
+import { apiClient } from "@/lib/api/client";
+import {
+  formatCurrency,
+  formatDate,
+  formatWeight,
+  getErrorMessage,
+} from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import type { Batch } from "@/types";
 import {
@@ -17,11 +22,6 @@ import {
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-
-const getErrorMessage = (e: unknown) =>
-  e instanceof ApiClientError || e instanceof Error
-    ? e.message
-    : "Something went wrong.";
 
 export function HarvestDetail({ batchId }: { batchId: string }) {
   const { user, isAuthenticated } = useAuth();

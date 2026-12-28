@@ -111,17 +111,6 @@ export async function getJwtCredential(): Promise<JwtCredential> {
 }
 
 /**
- * Retrieve the backend JWT using the Better Auth session cookie.
- *
- * The token is cached in memory only. Concurrent callers share the same
- * in-flight request so only one `/token` request is made at a time.
- */
-export async function getJwt(): Promise<string> {
-  const credential = await getJwtCredential();
-  return credential.token;
-}
-
-/**
  * Invalidate a cached/in-flight JWT only when `generation` is still current.
  *
  * Concurrent 401 responses from the same generation therefore invalidate the
@@ -152,7 +141,7 @@ export function invalidateJwtGeneration(generation: number): void {
  * Unconditionally clear the in-memory JWT cache.
  *
  * Any token request already in flight is prevented from repopulating the
- * cache, and the next `getJwt` call starts a fresh request.
+ * cache, and the next `getJwtCredential` call starts a fresh request.
  */
 export function invalidateJwt(): void {
   cachedJwt = null;

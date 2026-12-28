@@ -1,61 +1,12 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { apiClient, ApiClientError } from "@/lib/api/client";
+import { apiClient } from "@/lib/api/client";
+import { getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
-import type {
-  AdminAnalytics,
-  ApiErrorResponse,
-  Batch,
-  Crop,
-  OrderPaymentStatus,
-  OrderStatus,
-  PendingOperator,
-} from "@/types";
+import type { AdminAnalytics, Batch, Crop, PendingOperator } from "@/types";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-
-export const INPUT_CLASS =
-  "mt-1.5 w-full rounded-lg border border-border-subtle bg-background px-3.5 py-2.5 text-sm font-normal text-text-main focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-primary";
-
-export const ORDER_STATUS_STYLES: Record<
-  OrderStatus,
-  "primary" | "accent" | "neutral" | "destructive"
-> = {
-  pending: "neutral",
-  confirmed: "accent",
-  dispatched: "primary",
-  delivered: "primary",
-  failed: "destructive",
-  cancelled: "destructive",
-};
-
-export const PAYMENT_STATUS_STYLES: Record<
-  OrderPaymentStatus,
-  "primary" | "accent" | "neutral" | "destructive"
-> = {
-  unpaid: "neutral",
-  paid: "accent",
-  refund_pending: "destructive",
-};
-
-export const getErrorMessage = (error: unknown): string => {
-  if (error instanceof ApiClientError) {
-    const data = error.data as ApiErrorResponse | undefined;
-    const fieldErrors = data?.errors
-      ? Object.values(data.errors).flat().filter(Boolean)
-      : [];
-
-    return fieldErrors.length > 0 ? fieldErrors.join(" ") : error.message;
-  }
-
-  return error instanceof Error
-    ? error.message
-    : "Something went wrong. Please try again.";
-};
-
-export const formatLabel = (value: string): string =>
-  value.replace(/_/g, " ").replace(/\b\w/g, (char) => char.toUpperCase());
 
 export function useAdminAccess() {
   const { user, isAuthenticated } = useAuth();

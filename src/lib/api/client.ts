@@ -17,14 +17,14 @@ export class ApiClientError extends Error {
   }
 }
 
-export class ApiConfigurationError extends Error {
+class ApiConfigurationError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "ApiConfigurationError";
   }
 }
 
-export interface RequestOptions extends Omit<RequestInit, "body"> {
+interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
   params?: Record<string, string | number | boolean | undefined | null>;
   token?: string;
@@ -99,7 +99,7 @@ const parseResponse = async <T>(response: Response): Promise<ApiResponse<T>> => 
 /**
  * Native fetch API client wrapper.
  */
-export async function apiRequest<T = unknown>(
+async function apiRequest<T = unknown>(
   endpoint: string,
   options: RequestOptions = {},
 ): Promise<ApiResponse<T>> {
@@ -221,9 +221,6 @@ export const apiClient = {
 
   post: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>(endpoint, { ...options, method: "POST", body }),
-
-  put: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions) =>
-    apiRequest<T>(endpoint, { ...options, method: "PUT", body }),
 
   patch: <T = unknown>(endpoint: string, body?: unknown, options?: RequestOptions) =>
     apiRequest<T>(endpoint, { ...options, method: "PATCH", body }),

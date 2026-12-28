@@ -2,14 +2,10 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
+import { getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import type { Order } from "@/types";
 import { useRef, useState } from "react";
-
-export const getErrorMessage = (error: unknown): string =>
-  error instanceof Error
-    ? error.message
-    : "Something went wrong. Please try again.";
 
 export function useBuyerOrders() {
   const { user, isAuthenticated } = useAuth();
