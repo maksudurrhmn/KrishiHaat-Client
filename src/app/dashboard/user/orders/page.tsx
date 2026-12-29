@@ -3,7 +3,7 @@
 import { useBuyerOrderPayment, useBuyerOrders, useBuyerSummary } from "@/components/features/dashboard/buyer-orders-query";
 import { batchQueryOptions } from "@/components/features/dashboard/dashboard-shared";
 import { canCancelOrder, cancelOrderError, cancelOrderRequest } from "@/components/features/dashboard/order-cancel";
-import { StatusBadge } from "@/components/features/dashboard/dashboard-ui";
+import { ConfirmDialog, StatusBadge } from "@/components/features/dashboard/dashboard-ui";
 import { Button, ButtonLink } from "@/components/ui";
 import { formatCurrency, formatDate, formatWeight, getErrorMessage } from "@/lib/utils";
 import type { Batch, Order } from "@/types";
@@ -40,6 +40,7 @@ export default function UserOrdersPage() {
   const { payingOrderId, payError, handlePayOrder } = useBuyerOrderPayment();
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const submittingRef = useRef(false);
@@ -66,7 +67,6 @@ export default function UserOrdersPage() {
 
   const handleCancel = async (order: Order) => {
     if (submittingRef.current || !canCancelOrder(order, "user")) return;
-    if (!window.confirm(`Cancel order ${order.tranId}? ${order.paymentStatus === "paid" ? "This paid order will be marked refund pending and stock will be restored." : "This unpaid order will be cancelled."}`)) return;
     submittingRef.current = true;
     setCancellingId(order._id);
     setActionError(null);
@@ -81,6 +81,7 @@ export default function UserOrdersPage() {
     } finally {
       submittingRef.current = false;
       setCancellingId(null);
+      setOrderToCancel(null);
     }
   };
 
@@ -187,7 +188,7 @@ export default function UserOrdersPage() {
                           <Button variant="primary" size="sm" isLoading={payingOrderId === order._id} onClick={() => void handlePayOrder(order._id)}>Pay now</Button>
                         ) : null}
                         {canCancel ? (
-                          <Button variant="outline" size="sm" isLoading={cancellingId === order._id} onClick={() => void handleCancel(order)}>Cancel order</Button>
+                          <Button variant="outline" size="sm" isLoading={cancellingId === order._id} onClick={() => { setActionError(null); setActionSuccess(null); setOrderToCancel(order); }}>Cancel order</Button>
                         ) : null}
                       </div>
                     </div>
@@ -198,6 +199,30 @@ export default function UserOrdersPage() {
           )}
         </div>
       </section>
+
+      {orderToCancel && (
+        <ConfirmDialog
+          title={`Cancel order ${orderToCancel.tranId}?`}
+          description={
+            <>
+              Are you sure you want to cancel{" "}
+              <span className="font-semibold text-text-main">
+                {orderToCancel.batchTitle}
+              </span>{" "}
+              (Ref {orderToCancel.tranId},{" "}
+              {formatCurrency(orderToCancel.totalAmount)})?
+              {orderToCancel.paymentStatus === "paid"
+                ? " This paid order will be marked refund pending and stock will be restored."
+                : " This unpaid order will be cancelled."}
+            </>
+          }
+          confirmLabel="Confirm Cancellation"
+          cancelLabel="Cancel"
+          isLoading={cancellingId === orderToCancel._id}
+          onConfirm={() => void handleCancel(orderToCancel)}
+          onCancel={() => setOrderToCancel(null)}
+        />
+      )}
     </div>
   );
 }

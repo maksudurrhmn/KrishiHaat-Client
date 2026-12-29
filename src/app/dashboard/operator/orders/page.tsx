@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { canCancelOrder, cancelOrderError, cancelOrderRequest } from "@/components/features/dashboard/order-cancel";
-import { StatusBadge } from "@/components/features/dashboard/dashboard-ui";
+import { ConfirmDialog, StatusBadge } from "@/components/features/dashboard/dashboard-ui";
 import { useOperatorAccess, useOperatorOrders, useOperatorSummary } from "@/components/features/dashboard/operator-data";
 import { OperatorVerificationBanner } from "@/components/features/dashboard/operator-verification-banner";
 import { Button } from "@/components/ui";
@@ -20,6 +20,7 @@ export default function OperatorOrdersPage() {
   const orders = ordersQuery.data ?? [];
 
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const submittingRef = useRef(false);
@@ -52,7 +53,6 @@ export default function OperatorOrdersPage() {
 
   const handleCancel = async (order: Order) => {
     if (!canMutate || submittingRef.current || !canCancelOrder(order, "operator")) return;
-    if (!window.confirm(`Cancel order ${order.tranId}? ${order.paymentStatus === "paid" ? "This paid order will be marked refund pending and stock will be restored." : "This unpaid order will be cancelled."}`)) return;
     submittingRef.current = true;
     setBusyId(order._id);
     setActionError(null);
@@ -67,6 +67,7 @@ export default function OperatorOrdersPage() {
     } finally {
       submittingRef.current = false;
       setBusyId(null);
+      setOrderToCancel(null);
     }
   };
 
@@ -148,7 +149,7 @@ export default function OperatorOrdersPage() {
 
                 {(canDispatch || canDeliver || canCancel) && (
                   <div className="mt-4 flex flex-wrap justify-end gap-2">
-                    {canCancel ? <Button variant="outline" size="sm" isLoading={busyId === order._id} onClick={() => void handleCancel(order)}>Cancel order</Button> : null}
+                    {canCancel ? <Button variant="outline" size="sm" isLoading={busyId === order._id} onClick={() => { setActionError(null); setSuccessMessage(null); setOrderToCancel(order); }}>Cancel order</Button> : null}
                     {(canDispatch || canDeliver) ? (
                       <Button variant="primary" size="sm" isLoading={busyId === order._id} onClick={() => void handleOrderStatus(order, canDispatch ? "dispatched" : "delivered")} leftIcon={<Truck className="h-4 w-4" aria-hidden="true" />}>
                         {canDispatch ? "Dispatch" : "Mark delivered"}
@@ -160,6 +161,30 @@ export default function OperatorOrdersPage() {
             );
           })}
         </div>
+      )}
+
+      {orderToCancel && (
+        <ConfirmDialog
+          title={`Cancel order ${orderToCancel.tranId}?`}
+          description={
+            <>
+              Are you sure you want to cancel{" "}
+              <span className="font-semibold text-text-main">
+                {orderToCancel.batchTitle}
+              </span>{" "}
+              for {orderToCancel.buyerName} (Ref {orderToCancel.tranId},{" "}
+              {formatCurrency(orderToCancel.totalAmount)})?
+              {orderToCancel.paymentStatus === "paid"
+                ? " This paid order will be marked refund pending and stock will be restored."
+                : " This unpaid order will be cancelled."}
+            </>
+          }
+          confirmLabel="Confirm Cancellation"
+          cancelLabel="Cancel"
+          isLoading={busyId === orderToCancel._id}
+          onConfirm={() => void handleCancel(orderToCancel)}
+          onCancel={() => setOrderToCancel(null)}
+        />
       )}
     </div>
   );

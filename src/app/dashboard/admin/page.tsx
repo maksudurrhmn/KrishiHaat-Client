@@ -59,12 +59,20 @@ export default function AdminOverviewPage() {
           </section>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            {[["Order status", analytics.orderStatusBreakdown], ["Payment status", analytics.paymentStatusBreakdown]].map(([title, breakdown]) => {
-              const entries = Object.entries(breakdown as Record<string, number>).sort((a, b) => b[1] - a[1]);
+            {([
+              ["Order status", Object.entries(analytics.orderStatusBreakdown).sort((a, b) => b[1] - a[1])],
+              [
+                "Payment status",
+                (["paid", "unpaid", "refund_pending"] as const).map((status) => [
+                  status,
+                  analytics.paymentStatusBreakdown[status] ?? 0,
+                ]) as [string, number][],
+              ],
+            ] as [string, [string, number][]][]).map(([title, entries]) => {
               const max = Math.max(1, ...entries.map(([, count]) => count));
               return (
-                <div key={String(title)} className="rounded-xl border border-border-subtle bg-surface p-6 shadow-2xs">
-                  <h2 className="text-base font-semibold text-text-main">{String(title)}</h2>
+                <div key={title} className="rounded-xl border border-border-subtle bg-surface p-6 shadow-2xs">
+                  <h2 className="text-base font-semibold text-text-main">{title}</h2>
                   {entries.length === 0 ? <p className="mt-4 text-sm text-text-muted">No data yet.</p> : (
                     <ul className="mt-4 space-y-3">
                       {entries.map(([status, count]) => (
