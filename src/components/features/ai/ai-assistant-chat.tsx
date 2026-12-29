@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui";
-import { apiClient } from "@/lib/api/client";
+import { AuthTokenError, getJwtCredential, invalidateJwtGeneration } from "@/lib/auth/token";
 import { getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { AlertCircle, Bot, Loader2, Send, Trash2, User } from "lucide-react";
@@ -17,6 +17,134 @@ const SUGGESTIONS = [
   "Which vegetables are suitable for the winter season?",
 ];
 
+const AI_STREAM_ENDPOINT = "/api/ai/ask/stream";
+
+function getApiBaseUrl() {
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!baseUrl) {
+    throw new Error("NEXT_PUBLIC_API_URL is not configured.");
+  }
+  return baseUrl.replace(/\/+$/, "");
+}
+
+async function readErrorMessage(response: Response) {
+  const text = await response.text();
+  if (!text) return `Request failed with status ${response.status}`;
+
+  try {
+    const data = JSON.parse(text) as { message?: string };
+    return data.message || `Request failed with status ${response.status}`;
+  } catch {
+    return text || `Request failed with status ${response.status}`;
+  }
+}
+
+async function openAIStream(question: string) {
+  const url = `${getApiBaseUrl()}${AI_STREAM_ENDPOINT}`;
+  let credential = await getJwtCredential();
+
+  const makeRequest = (token: string) =>
+    fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "text/event-stream",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ question }),
+    });
+
+  let response = await makeRequest(credential.token);
+
+  if (response.status === 401) {
+    await response.body?.cancel().catch(() => undefined);
+    invalidateJwtGeneration(credential.generation);
+    credential = await getJwtCredential();
+    response = await makeRequest(credential.token);
+  }
+
+  if (!response.ok || !response.body) {
+    const message = await readErrorMessage(response);
+    throw new Error(message);
+  }
+
+  return response;
+}
+
+async function consumeSSE(
+  response: Response,
+  onText: (text: string) => void,
+) {
+  const reader = response.body!.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let sawDone = false;
+  let sawText = false;
+
+  const handleEvent = (block: string) => {
+    const lines = block.split(/\r?\n/);
+    let event = "message";
+    const dataLines: string[] = [];
+
+    for (const line of lines) {
+      if (line.startsWith("event:")) event = line.slice(6).trim();
+      if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
+    }
+
+    if (dataLines.length === 0) return;
+    const raw = dataLines.join("\n");
+
+    if (event === "text") {
+      const data = JSON.parse(raw) as { text?: string };
+      if (typeof data.text === "string" && data.text) {
+        sawText = true;
+        onText(data.text);
+      }
+      return;
+    }
+
+    if (event === "error") {
+      const data = JSON.parse(raw) as { message?: string };
+      throw new Error(data.message || "Unable to generate an AI response. Please try again.");
+    }
+
+    if (event === "done") {
+      sawDone = true;
+    }
+  };
+
+  while (true) {
+    const { value, done } = await reader.read();
+    buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
+
+    let boundary = buffer.indexOf("\n\n");
+    while (boundary !== -1) {
+      const block = buffer.slice(0, boundary).trim();
+      buffer = buffer.slice(boundary + 2);
+      if (block) handleEvent(block);
+      if (sawDone) {
+        await reader.cancel().catch(() => undefined);
+        return sawText;
+      }
+      boundary = buffer.indexOf("\n\n");
+    }
+
+    if (done) break;
+  }
+
+  const tail = buffer.trim();
+  if (tail) handleEvent(tail);
+
+  if (!sawDone) {
+    if (sawText) {
+      throw new Error("The response was interrupted. Please try asking again.");
+    }
+    throw new Error("The assistant returned an empty response.");
+  }
+
+  return sawText;
+}
+
 export function AIAssistantChat() {
   const { isAuthenticated, isAuthPending } = useAuth();
   const router = useRouter();
@@ -27,6 +155,12 @@ export function AIAssistantChat() {
   const inFlight = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
 
+  const scrollToEnd = () => {
+    queueMicrotask(() =>
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+    );
+  };
+
   const ask = async (text: string) => {
     const q = text.trim();
     if (!q || inFlight.current) return;
@@ -34,23 +168,44 @@ export function AIAssistantChat() {
       router.push(`/login?callbackURL=${encodeURIComponent("/ai-assistant")}`);
       return;
     }
+
+    const assistantId = crypto.randomUUID();
     inFlight.current = true;
     setLoading(true);
     setError(null);
-    setMessages((m) => [...m, { id: crypto.randomUUID(), role: "user", text: q }]);
     setQuestion("");
+    setMessages((m) => [
+      ...m,
+      { id: crypto.randomUUID(), role: "user", text: q },
+      { id: assistantId, role: "assistant", text: "" },
+    ]);
+    scrollToEnd();
+
     try {
-      const res = await apiClient.post<{ answer: string }>(
-        "/api/ai/ask",
-        { question: q },
-        { authenticated: true },
-      );
-      const answer = res.data?.answer?.trim();
-      if (!answer) throw new Error("The assistant returned an empty response.");
-      setMessages((m) => [...m, { id: crypto.randomUUID(), role: "assistant", text: answer }]);
-      queueMicrotask(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+      const response = await openAIStream(q);
+      const sawText = await consumeSSE(response, (chunk) => {
+        setMessages((m) =>
+          m.map((msg) =>
+            msg.id === assistantId ? { ...msg, text: msg.text + chunk } : msg,
+          ),
+        );
+      });
+
+      if (!sawText) {
+        throw new Error("The assistant returned an empty response.");
+      }
+
+      scrollToEnd();
     } catch (e) {
-      setError(getErrorMessage(e, "Could not get an AI response. Please try again."));
+      setMessages((m) =>
+        m.filter((msg) => !(msg.id === assistantId && msg.text.length === 0)),
+      );
+      if (e instanceof AuthTokenError) {
+        setError("Your session expired. Please sign in again to continue.");
+        router.push(`/login?callbackURL=${encodeURIComponent("/ai-assistant")}`);
+      } else {
+        setError(getErrorMessage(e, "Could not get an AI response. Please try again."));
+      }
     } finally {
       inFlight.current = false;
       setLoading(false);
