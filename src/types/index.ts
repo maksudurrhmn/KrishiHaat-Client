@@ -218,3 +218,41 @@ export interface AdminAnalytics {
   monthlyRevenue: AdminMonthlyRevenue[];
   recentOrders: AdminRecentOrder[];
 }
+
+export interface BuyerOrderSummary {
+  totalSpent: number;
+  paidOrders: number;
+}
+
+export interface OperatorOrderSummary {
+  totalRevenue: number;
+  paidOrders: number;
+}
+
+export interface AdminOrderSummary {
+  totalRevenue: number;
+  paidOrders: number;
+}
+
+export interface AdminOrder {
+  _id: string;
+  tranId: string;
+  cropName: string;
+  batchTitle: string;
+  batchId: string;
+  buyerId: string;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone: string;
+  operatorId: string;
+  operatorName: string;
+  operatorEmail: string;
+  quantityKg: number;
+  pricePerKg: number;
+  deliveryCharge: number;
+  totalAmount: number;
+  status: OrderStatus;
+  paymentStatus: OrderPaymentStatus;
+  createdAt?: string;
+  updatedAt?: string;
+}

@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import { getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
-import type { AdminAnalytics, Batch, Crop, PendingOperator } from "@/types";
+import type { AdminAnalytics, AdminOrder, AdminOrderSummary, Batch, Crop, PendingOperator } from "@/types";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -23,6 +23,34 @@ export function useAdminAnalytics() {
       );
       if (!response.data) throw new Error("Analytics data was not returned.");
       return response.data;
+    },
+    enabled: useAdminAccess(),
+  });
+}
+
+export function useAdminOrderSummary() {
+  return useQuery({
+    queryKey: ["admin", "order-summary"],
+    queryFn: async () => {
+      const response = await apiClient.get<AdminOrderSummary>(
+        "/api/orders/admin/summary",
+        { authenticated: true },
+      );
+      return response.data ?? { totalRevenue: 0, paidOrders: 0 };
+    },
+    enabled: useAdminAccess(),
+  });
+}
+
+export function useAdminOrders() {
+  return useQuery({
+    queryKey: ["admin", "orders"],
+    queryFn: async () => {
+      const response = await apiClient.get<AdminOrder[]>(
+        "/api/orders/admin/all",
+        { authenticated: true },
+      );
+      return Array.isArray(response.data) ? response.data : [];
     },
     enabled: useAdminAccess(),
   });

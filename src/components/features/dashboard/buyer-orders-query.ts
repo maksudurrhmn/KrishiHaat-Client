@@ -22,6 +22,21 @@ export function useBuyerOrders() {
   });
 }
 
+export function useBuyerSummary() {
+  const { user, isAuthenticated } = useAuth();
+  return useQuery({
+    queryKey: ["buyer", "summary"],
+    queryFn: async () => {
+      const response = await apiClient.get<import("@/types").BuyerOrderSummary>(
+        "/api/orders/my/summary",
+        { authenticated: true },
+      );
+      return response.data ?? { totalSpent: 0, paidOrders: 0 };
+    },
+    enabled: isAuthenticated && user?.role === "user",
+  });
+}
+
 export function useBuyerOrderPayment() {
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
   const [payError, setPayError] = useState<string | null>(null);

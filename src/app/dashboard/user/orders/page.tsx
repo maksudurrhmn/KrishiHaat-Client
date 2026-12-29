@@ -1,40 +1,18 @@
 "use client";
 
-import {
-  useBuyerOrderPayment,
-  useBuyerOrders,
-} from "@/components/features/dashboard/buyer-orders-query";
-import {
-  batchQueryOptions,
-  ORDER_STATUS_STYLES,
-  PAYMENT_STATUS_STYLES,
-} from "@/components/features/dashboard/dashboard-shared";
-import { Badge, Button, ButtonLink } from "@/components/ui";
-import {
-  formatCurrency,
-  formatDate,
-  formatWeight,
-  getErrorMessage,
-} from "@/lib/utils";
+import { useBuyerOrderPayment, useBuyerOrders, useBuyerSummary } from "@/components/features/dashboard/buyer-orders-query";
+import { batchQueryOptions } from "@/components/features/dashboard/dashboard-shared";
+import { canCancelOrder, cancelOrderError, cancelOrderRequest } from "@/components/features/dashboard/order-cancel";
+import { StatusBadge } from "@/components/features/dashboard/dashboard-ui";
+import { Button, ButtonLink } from "@/components/ui";
+import { formatCurrency, formatDate, formatWeight, getErrorMessage } from "@/lib/utils";
 import type { Batch, Order } from "@/types";
-import { useQueries } from "@tanstack/react-query";
-import {
-  AlertCircle,
-  MapPin,
-  RefreshCw,
-  Sprout,
-} from "lucide-react";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, CheckCircle2, MapPin, RefreshCw, Sprout, X } from "lucide-react";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
-const FILTERS = [
-  "all",
-  "confirmed",
-  "dispatched",
-  "delivered",
-  "cancelled",
-  "failed",
-] as const;
+const FILTERS = ["all", "pending", "confirmed", "dispatched", "delivered", "cancelled", "failed"] as const;
 type StatusFilter = (typeof FILTERS)[number];
 
 function batchIdOf(order: Order): string | null {
@@ -43,16 +21,9 @@ function batchIdOf(order: Order): string | null {
 
 function BatchThumb({ imageUrl, title }: { imageUrl?: string; title: string }) {
   return (
-    <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-hover">
+    <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg border border-border-subtle bg-surface-hover">
       {imageUrl ? (
-        <Image
-          src={imageUrl}
-          alt={title}
-          fill
-          unoptimized
-          sizes="64px"
-          className="object-cover"
-        />
+        <Image src={imageUrl} alt={title} fill unoptimized sizes="64px" className="object-cover" />
       ) : (
         <span className="flex h-full w-full items-center justify-center text-text-muted">
           <Sprout className="h-4 w-4" aria-hidden="true" />
@@ -63,114 +34,94 @@ function BatchThumb({ imageUrl, title }: { imageUrl?: string; title: string }) {
 }
 
 export default function UserOrdersPage() {
+  const queryClient = useQueryClient();
   const ordersQuery = useBuyerOrders();
+  const summaryQuery = useBuyerSummary();
   const { payingOrderId, payError, handlePayOrder } = useBuyerOrderPayment();
   const [filter, setFilter] = useState<StatusFilter>("all");
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionSuccess, setActionSuccess] = useState<string | null>(null);
+  const submittingRef = useRef(false);
   const orders = useMemo(() => ordersQuery.data ?? [], [ordersQuery.data]);
 
-  // ponytail: order API returns batchId only; fetch batch details individually
-  // for image/farm/harvest date until the backend populates these on orders.
   const batchIds = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          orders
-            .map(batchIdOf)
-            .filter((id): id is string => Boolean(id)),
-        ),
-      ),
+    () => Array.from(new Set(orders.map(batchIdOf).filter((id): id is string => Boolean(id)))),
     [orders],
   );
-
-  const batchQueries = useQueries({
-    queries: batchIds.map((id) => batchQueryOptions(id)),
-  });
-
+  const batchQueries = useQueries({ queries: batchIds.map((id) => batchQueryOptions(id)) });
   const batchById = useMemo(
-    () =>
-      new Map<string, Batch>(
-        batchQueries.flatMap((query, index) =>
-          query.data ? [[batchIds[index], query.data] as const] : [],
-        ),
-      ),
+    () => new Map<string, Batch>(batchQueries.flatMap((q, i) => (q.data ? [[batchIds[i], q.data] as const] : []))),
     [batchIds, batchQueries],
   );
 
-  const visibleOrders =
-    filter === "all"
-      ? orders
-      : orders.filter((order) => order.status === filter);
+  const visibleOrders = filter === "all" ? orders : orders.filter((o) => o.status === filter);
 
-  const orderBadge = (order: Order) => (
-    <Badge variant={ORDER_STATUS_STYLES[order.status] ?? "neutral"}>
-      Order: {order.status}
-    </Badge>
-  );
-  const paymentBadge = (order: Order) => (
-    <Badge variant={PAYMENT_STATUS_STYLES[order.paymentStatus] ?? "neutral"}>
-      Payment: {order.paymentStatus}
-    </Badge>
-  );
-  const payButton = (order: Order) =>
-    order.status === "pending" && order.paymentStatus === "unpaid" ? (
-      <Button
-        variant="primary"
-        size="sm"
-        isLoading={payingOrderId === order._id}
-        onClick={() => void handlePayOrder(order._id)}
-      >
-        Pay Now
-      </Button>
-    ) : null;
+  const refresh = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["buyer", "orders"] }),
+      queryClient.invalidateQueries({ queryKey: ["buyer", "summary"] }),
+    ]);
+  };
+
+  const handleCancel = async (order: Order) => {
+    if (submittingRef.current || !canCancelOrder(order, "user")) return;
+    if (!window.confirm(`Cancel order ${order.tranId}? ${order.paymentStatus === "paid" ? "This paid order will be marked refund pending and stock will be restored." : "This unpaid order will be cancelled."}`)) return;
+    submittingRef.current = true;
+    setCancellingId(order._id);
+    setActionError(null);
+    setActionSuccess(null);
+    try {
+      await cancelOrderRequest(order._id);
+      await refresh();
+      setActionSuccess("Order cancelled successfully.");
+    } catch (error) {
+      setActionError(cancelOrderError(error));
+      void ordersQuery.refetch();
+    } finally {
+      submittingRef.current = false;
+      setCancellingId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-text-main">
-            My Orders
-          </h1>
-          <p className="mt-1 text-sm text-text-muted">
-            Order and payment status shown here is confirmed by the server,
-            including Stripe webhook updates.
-          </p>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">Buyer</p>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-text-main">My Orders</h1>
+          <p className="mt-1 text-sm text-text-muted">Track order status, complete payment, or cancel eligible orders.</p>
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          isLoading={ordersQuery.isFetching}
-          onClick={() => void ordersQuery.refetch()}
-          leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
-        >
+        <Button variant="outline" size="sm" isLoading={ordersQuery.isFetching || summaryQuery.isFetching} onClick={() => void refresh()} leftIcon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}>
           Refresh
         </Button>
       </div>
 
-      {payError && (
-        <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{payError}</span>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-xl border border-border-subtle bg-surface p-5 shadow-2xs">
+          <p className="text-xs font-medium uppercase tracking-wider text-text-muted">Total spent</p>
+          <p className="mt-2 text-2xl font-bold text-primary">{formatCurrency(summaryQuery.data?.totalSpent ?? 0)}</p>
+          <p className="mt-1 text-xs text-text-muted">Calculated from paid orders only.</p>
+        </div>
+        <div className="rounded-xl border border-border-subtle bg-surface p-5 shadow-2xs">
+          <p className="text-xs font-medium uppercase tracking-wider text-text-muted">Paid orders</p>
+          <p className="mt-2 text-2xl font-bold text-primary">{summaryQuery.data?.paidOrders ?? 0}</p>
+          <p className="mt-1 text-xs text-text-muted">Orders with successful payment.</p>
+        </div>
+      </div>
+
+      {(payError || actionError || actionSuccess) && (
+        <div role={payError || actionError ? "alert" : "status"} className={`flex items-start gap-2 rounded-xl border p-4 text-sm ${payError || actionError ? "border-destructive/30 bg-destructive/10 text-destructive" : "border-accent/30 bg-accent-light text-accent"}`}>
+          {payError || actionError ? <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /> : <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
+          <span className="flex-1">{payError || actionError || actionSuccess}</span>
+          <button type="button" onClick={() => { setActionError(null); setActionSuccess(null); }} aria-label="Dismiss" className="shrink-0"><X className="h-4 w-4" aria-hidden="true" /></button>
         </div>
       )}
 
-      <section className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6">
-        <div
-          role="group"
-          aria-label="Filter orders by status"
-          className="flex flex-wrap gap-2"
-        >
+      <section className="rounded-xl border border-border-subtle bg-surface p-5 shadow-2xs sm:p-6">
+        <div role="group" aria-label="Filter orders by status" className="flex flex-wrap gap-2">
           {FILTERS.map((status) => (
-            <button
-              key={status}
-              type="button"
-              aria-pressed={filter === status}
-              onClick={() => setFilter(status)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
-                filter === status
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-background text-text-muted hover:bg-surface-hover hover:text-text-main"
-              }`}
-            >
+            <button key={status} type="button" aria-pressed={filter === status} onClick={() => setFilter(status)} className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition-colors ${filter === status ? "bg-primary text-primary-foreground" : "bg-background text-text-muted hover:bg-surface-hover hover:text-text-main"}`}>
               {status}
             </button>
           ))}
@@ -178,189 +129,72 @@ export default function UserOrdersPage() {
 
         <div className="mt-6">
           {ordersQuery.isLoading ? (
-            <p className="py-10 text-center text-sm text-text-muted" role="status">
-              Loading orders...
-            </p>
+            <p className="py-10 text-center text-sm text-text-muted" role="status">Loading orders...</p>
           ) : ordersQuery.error ? (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-center text-sm text-destructive">
               <AlertCircle className="h-5 w-5" aria-hidden="true" />
               <p>{getErrorMessage(ordersQuery.error)}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => void ordersQuery.refetch()}
-              >
-                Retry
-              </Button>
+              <Button variant="outline" size="sm" onClick={() => void ordersQuery.refetch()}>Retry</Button>
             </div>
           ) : orders.length === 0 ? (
             <div className="rounded-xl border border-border-subtle bg-background p-8 text-center">
-              <p className="text-sm text-text-muted">No orders yet.</p>
-              <ButtonLink
-                href="/harvests"
-                variant="primary"
-                size="sm"
-                className="mt-4"
-              >
-                Explore Harvests
-              </ButtonLink>
+              <p className="text-sm font-medium text-text-main">No orders yet</p>
+              <p className="mt-1 text-sm text-text-muted">Your harvest pre-orders will appear here.</p>
+              <ButtonLink href="/harvests" variant="primary" size="sm" className="mt-4">Explore harvests</ButtonLink>
             </div>
           ) : visibleOrders.length === 0 ? (
             <div className="rounded-xl border border-border-subtle bg-background p-8 text-center">
-              <p className="text-sm text-text-muted">
-                No {filter} orders found.
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-4"
-                onClick={() => setFilter("all")}
-              >
-                Show All Orders
-              </Button>
+              <p className="text-sm text-text-muted">No {filter} orders found.</p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => setFilter("all")}>Show all orders</Button>
             </div>
           ) : (
-            <>
-              <div className="space-y-4 md:hidden">
-                {visibleOrders.map((order) => {
-                  const batch = batchById.get(batchIdOf(order) ?? "");
-                  return (
-                    <article
-                      key={order._id}
-                      className="rounded-xl border border-border-subtle bg-background p-4"
-                    >
-                      <div className="flex items-start gap-3">
-                        <BatchThumb
-                          imageUrl={batch?.imageUrl}
-                          title={order.batchTitle}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                            {order.cropName}
-                          </p>
-                          <h2 className="mt-0.5 text-base font-semibold text-text-main">
-                            {order.batchTitle}
-                          </h2>
-                          <p className="text-xs text-text-muted">
-                            {batch?.farmName || order.operatorName}
-                          </p>
+            <div className="space-y-4">
+              {visibleOrders.map((order) => {
+                const batch = batchById.get(batchIdOf(order) ?? "");
+                const canPay = order.status === "pending" && order.paymentStatus === "unpaid";
+                const canCancel = canCancelOrder(order, "user");
+                return (
+                  <article key={order._id} className="rounded-xl border border-border-subtle bg-background p-4 sm:p-5">
+                    <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <BatchThumb imageUrl={batch?.imageUrl} title={order.batchTitle} />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-accent">{order.cropName}</p>
+                          <h2 className="mt-0.5 text-base font-semibold text-text-main">{order.batchTitle}</h2>
+                          <p className="text-xs text-text-muted">{batch?.farmName || order.operatorName} · Ref {order.tranId}</p>
                         </div>
                       </div>
-                      <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-surface p-3 text-xs">
-                        <div>
-                          <dt className="text-text-muted">Quantity</dt>
-                          <dd className="font-semibold">
-                            {formatWeight(order.quantityKg)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-text-muted">Total</dt>
-                          <dd className="font-semibold">
-                            {formatCurrency(order.totalAmount)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-text-muted">Harvest date</dt>
-                          <dd className="font-semibold">
-                            {batch?.harvestDate
-                              ? formatDate(batch.harvestDate)
-                              : "—"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-text-muted">Ordered on</dt>
-                          <dd className="font-semibold">
-                            {order.createdAt ? formatDate(order.createdAt) : "—"}
-                          </dd>
-                        </div>
-                      </dl>
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        {orderBadge(order)}
-                        {paymentBadge(order)}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusBadge kind="order" value={order.status} />
+                        <StatusBadge kind="payment" value={order.paymentStatus} />
                       </div>
-                      <div className="mt-4 flex flex-col gap-3 border-t border-border-subtle pt-4 text-sm sm:flex-row sm:items-end sm:justify-between">
-                        <p className="flex items-center gap-2 text-text-muted">
-                          <MapPin
-                            className="h-4 w-4 text-accent"
-                            aria-hidden="true"
-                          />
-                          {order.deliveryDistrict}
-                          {order.deliveryAddress
-                            ? ` · ${order.deliveryAddress}`
-                            : ""}
-                        </p>
-                        {payButton(order)}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+                    </div>
 
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[940px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-border-subtle text-xs uppercase tracking-wider text-text-muted">
-                      <th className="pb-3 pr-4 font-medium">Batch</th>
-                      <th className="pb-3 pr-4 font-medium">Farm</th>
-                      <th className="pb-3 pr-4 font-medium">Quantity</th>
-                      <th className="pb-3 pr-4 font-medium">Harvest Date</th>
-                      <th className="pb-3 pr-4 font-medium">Total</th>
-                      <th className="pb-3 pr-4 font-medium">Status</th>
-                      <th className="pb-3 font-medium">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-subtle">
-                    {visibleOrders.map((order) => {
-                      const batch = batchById.get(batchIdOf(order) ?? "");
-                      return (
-                        <tr key={order._id}>
-                          <td className="py-3 pr-4">
-                            <div className="flex items-center gap-3">
-                              <BatchThumb
-                                imageUrl={batch?.imageUrl}
-                                title={order.batchTitle}
-                              />
-                              <div>
-                                <p className="text-xs font-semibold uppercase tracking-wider text-accent">
-                                  {order.cropName}
-                                </p>
-                                <p className="font-medium">{order.batchTitle}</p>
-                                <p className="text-xs text-text-muted">
-                                  {order.createdAt
-                                    ? formatDate(order.createdAt)
-                                    : "—"}
-                                </p>
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3 pr-4 text-xs">
-                            {batch?.farmName || order.operatorName}
-                          </td>
-                          <td className="py-3 pr-4">
-                            {formatWeight(order.quantityKg)}
-                          </td>
-                          <td className="py-3 pr-4 text-xs">
-                            {batch?.harvestDate
-                              ? formatDate(batch.harvestDate)
-                              : "—"}
-                          </td>
-                          <td className="py-3 pr-4 font-medium">
-                            {formatCurrency(order.totalAmount)}
-                          </td>
-                          <td className="py-3 pr-4">
-                            <div className="flex flex-wrap gap-1.5">
-                              {orderBadge(order)}
-                              {paymentBadge(order)}
-                            </div>
-                          </td>
-                          <td className="py-3">{payButton(order)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </>
+                    <dl className="mt-4 grid gap-3 rounded-lg border border-border-subtle bg-surface p-4 text-sm sm:grid-cols-2 xl:grid-cols-4">
+                      <div><dt className="text-xs text-text-muted">Quantity</dt><dd className="font-medium text-text-main">{formatWeight(order.quantityKg)}</dd></div>
+                      <div><dt className="text-xs text-text-muted">Total</dt><dd className="font-medium text-text-main">{formatCurrency(order.totalAmount)}</dd><dd className="text-xs text-text-muted">Delivery {formatCurrency(order.deliveryCharge)}</dd></div>
+                      <div><dt className="text-xs text-text-muted">Harvest date</dt><dd className="font-medium text-text-main">{batch?.harvestDate ? formatDate(batch.harvestDate) : "—"}</dd></div>
+                      <div><dt className="text-xs text-text-muted">Ordered on</dt><dd className="font-medium text-text-main">{order.createdAt ? formatDate(order.createdAt) : "—"}</dd></div>
+                    </dl>
+
+                    <div className="mt-4 flex flex-col gap-3 border-t border-border-subtle pt-4 sm:flex-row sm:items-end sm:justify-between">
+                      <p className="flex items-center gap-2 text-sm text-text-muted">
+                        <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
+                        <span>{order.deliveryDistrict}{order.deliveryAddress ? ` · ${order.deliveryAddress}` : ""}</span>
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {canPay ? (
+                          <Button variant="primary" size="sm" isLoading={payingOrderId === order._id} onClick={() => void handlePayOrder(order._id)}>Pay now</Button>
+                        ) : null}
+                        {canCancel ? (
+                          <Button variant="outline" size="sm" isLoading={cancellingId === order._id} onClick={() => void handleCancel(order)}>Cancel order</Button>
+                        ) : null}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
           )}
         </div>
       </section>

@@ -61,6 +61,20 @@ export function useOperatorOrders(enabled: boolean) {
   });
 }
 
+export function useOperatorSummary(enabled: boolean) {
+  return useQuery({
+    queryKey: ["operator", "summary"],
+    queryFn: async () => {
+      const response = await apiClient.get<import("@/types").OperatorOrderSummary>(
+        "/api/orders/operator/summary",
+        { authenticated: true },
+      );
+      return response.data ?? { totalRevenue: 0, paidOrders: 0 };
+    },
+    enabled,
+  });
+}
+
 // ponytail: uses loaded orders to hide ineligible deletes; backend delete
 // checks confirmed orders authoritatively, so stale data yields a 409.
 export function canDeleteBatch(
