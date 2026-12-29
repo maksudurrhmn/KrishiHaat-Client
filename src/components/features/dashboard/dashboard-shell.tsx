@@ -186,7 +186,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     if (isAuthPending) return;
 
     if (!isAuthenticated || !user) {
-      router.replace(`/login?callbackURL=${encodeURIComponent(pathname)}`);
+      const returnTo = `${pathname}${window.location.search}`;
+      router.replace(`/login?callbackURL=${encodeURIComponent(returnTo)}`);
       return;
     }
 

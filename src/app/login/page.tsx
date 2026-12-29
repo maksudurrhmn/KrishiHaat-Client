@@ -1,10 +1,11 @@
 "use client";
 
 import { useAuth } from "@/providers/auth-provider";
+import { SiteFooter } from "@/components/shared/site-footer";
+import { SiteHeader } from "@/components/shared/site-header";
 import { Button, Container } from "@/components/ui";
 import { safeCallbackPath } from "@/lib/utils";
-import { Sprout, Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent, Suspense } from "react";
 
@@ -159,30 +160,9 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-text-main">
-      <header className="border-b border-border-subtle bg-surface">
-        <Container className="flex h-16 items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 rounded-lg"
-            aria-label="KrishiHaat home"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-              <Sprout className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-semibold tracking-tight text-text-main">
-              Krishi<span className="text-accent">Haat</span>
-            </span>
-          </Link>
-          <div className="text-sm text-text-muted">
-            Don&apos;t have an account?{" "}
-            <Link href="/register" className="font-medium text-primary hover:underline">
-              Register here
-            </Link>
-          </div>
-        </Container>
-      </header>
+      <SiteHeader />
 
-      <main className="flex flex-1 items-center justify-center py-12 px-4">
+      <main className="flex flex-1 items-center justify-center py-10 px-4 sm:py-14">
         <Container className="max-w-md w-full">
           <Suspense
             fallback={
@@ -195,6 +175,8 @@ export default function LoginPage() {
           </Suspense>
         </Container>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

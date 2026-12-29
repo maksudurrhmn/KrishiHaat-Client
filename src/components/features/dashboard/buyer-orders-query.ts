@@ -37,6 +37,40 @@ export function useBuyerSummary() {
   });
 }
 
+export interface PaymentSessionVerification {
+  sessionId: string;
+  sessionStatus: string | null;
+  stripePaymentStatus: string;
+  state: "paid" | "refund_pending" | "processing" | "unpaid";
+  order: Order;
+}
+
+export function useCheckoutSessionVerification(sessionId: string | null) {
+  const { user, isAuthenticated } = useAuth();
+
+  return useQuery({
+    queryKey: ["buyer", "payment-verification", sessionId],
+    queryFn: async () => {
+      const response = await apiClient.get<PaymentSessionVerification>(
+        "/api/payments/verify-session",
+        {
+          params: { session_id: sessionId },
+          authenticated: true,
+        },
+      );
+      if (!response.data) {
+        throw new Error("Payment verification returned no data.");
+      }
+      return response.data;
+    },
+    enabled:
+      isAuthenticated &&
+      user?.role === "user" &&
+      Boolean(sessionId && sessionId.length <= 255 && sessionId.startsWith("cs_")),
+    staleTime: 0,
+  });
+}
+
 export function useBuyerOrderPayment() {
   const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
   const [payError, setPayError] = useState<string | null>(null);

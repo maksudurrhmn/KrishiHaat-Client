@@ -2,9 +2,10 @@
 
 import { useAuth } from "@/providers/auth-provider";
 import { ROLE_PREFIXES } from "@/components/features/dashboard/dashboard-nav";
+import { SiteFooter } from "@/components/shared/site-footer";
+import { SiteHeader } from "@/components/shared/site-header";
 import { Button, Container } from "@/components/ui";
-import { Sprout, Eye, EyeOff, Store, User, ArrowRight, AlertCircle } from "lucide-react";
-import Link from "next/link";
+import { Eye, EyeOff, Store, User, ArrowRight, AlertCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -104,30 +105,9 @@ export default function RegisterPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-text-main">
-      <header className="border-b border-border-subtle bg-surface">
-        <Container className="flex h-16 items-center justify-between">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 rounded-lg"
-            aria-label="KrishiHaat home"
-          >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
-              <Sprout className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-semibold tracking-tight text-text-main">
-              Krishi<span className="text-accent">Haat</span>
-            </span>
-          </Link>
-          <div className="text-sm text-text-muted">
-            Already have an account?{" "}
-            <Link href="/login" className="font-medium text-primary hover:underline">
-              Sign in
-            </Link>
-          </div>
-        </Container>
-      </header>
+      <SiteHeader />
 
-      <main className="flex flex-1 items-center justify-center py-12 px-4">
+      <main className="flex flex-1 items-center justify-center py-10 px-4 sm:py-14">
         <Container className="max-w-lg w-full">
           <div className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-8 shadow-xs">
             <div className="mb-6 text-center">
@@ -343,6 +323,8 @@ export default function RegisterPage() {
           </div>
         </Container>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

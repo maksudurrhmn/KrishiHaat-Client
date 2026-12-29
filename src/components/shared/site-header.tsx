@@ -39,7 +39,8 @@ export function SiteHeader() {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [hash, setHash] = useState("");
-  const menuRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const syncHash = () => setHash(window.location.hash);
@@ -57,27 +58,44 @@ export function SiteHeader() {
   const closeUserMenu = () => setIsUserMenuOpen(false);
 
   useEffect(() => {
+    const closeMenus = () => {
+      setIsMenuOpen(false);
+      setIsUserMenuOpen(false);
+    };
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const onBreakpointChange = () => {
+      if (desktopQuery.matches) closeMenus();
+    };
+    window.addEventListener("popstate", closeMenus);
+    desktopQuery.addEventListener("change", onBreakpointChange);
+    return () => {
+      window.removeEventListener("popstate", closeMenus);
+      desktopQuery.removeEventListener("change", onBreakpointChange);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isMenuOpen && !isUserMenuOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if (isMenuOpen) menuToggleRef.current?.focus();
+        setIsMenuOpen(false);
+        setIsUserMenuOpen(false);
+      }
+    };
+    const onPointer = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
         setIsMenuOpen(false);
         setIsUserMenuOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [isMenuOpen, isUserMenuOpen]);
-
-  useEffect(() => {
-    if (!isUserMenuOpen) return;
-    const onPointer = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setIsUserMenuOpen(false);
-      }
-    };
     document.addEventListener("mousedown", onPointer);
-    return () => document.removeEventListener("mousedown", onPointer);
-  }, [isUserMenuOpen]);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onPointer);
+    };
+  }, [isMenuOpen, isUserMenuOpen]);
 
   const handleSignOut = async () => {
     if (isSigningOut) return;
@@ -99,7 +117,7 @@ export function SiteHeader() {
   };
 
   const userMenu = isAuthenticated && user ? (
-    <div className="relative" ref={menuRef}>
+    <div className="relative">
       <button
         type="button"
         onClick={() => setIsUserMenuOpen((v) => !v)}
@@ -167,8 +185,8 @@ export function SiteHeader() {
   ) : null;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border-subtle/80 bg-background/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-4">
+    <header ref={headerRef} className="sticky top-0 z-50 w-full border-b border-border-subtle/80 bg-background/95 backdrop-blur">
+      <Container className="flex h-16 items-center justify-between gap-2 sm:gap-4">
         <Link
           href="/"
           onClick={() => {
@@ -186,7 +204,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
           {NAV_LINKS.map((link) => {
             const active = isActive(link.href);
             return (
@@ -207,15 +225,16 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {!isAuthPending && !isAuthenticated && (
             <>
-              <ButtonLink href="/login" variant="ghost" size="sm" className="hidden sm:inline-flex">
+              <ButtonLink href="/login" variant="ghost" size="sm" onClick={closeMenu} className="px-2.5 sm:px-3 lg:px-4">
                 Login
               </ButtonLink>
               <ButtonLink
                 href="/register"
                 size="sm"
+                onClick={closeMenu}
                 rightIcon={<ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />}
                 className="hidden sm:inline-flex"
               >
@@ -225,6 +244,7 @@ export function SiteHeader() {
           )}
           {!isAuthPending && userMenu}
           <button
+            ref={menuToggleRef}
             type="button"
             onClick={() => {
               setIsMenuOpen((open) => !open);
@@ -234,7 +254,7 @@ export function SiteHeader() {
             aria-controls="mobile-navigation"
             aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
             className={cn(
-              "inline-flex h-10 w-10 items-center justify-center rounded-lg text-text-main hover:bg-surface-hover md:hidden",
+              "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-text-main hover:bg-surface-hover lg:hidden",
             )}
           >
             {isMenuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
@@ -244,7 +264,7 @@ export function SiteHeader() {
 
       <div
         id="mobile-navigation"
-        className={cn("border-t border-border-subtle bg-background md:hidden", isMenuOpen ? "block" : "hidden")}
+        className={cn("border-t border-border-subtle bg-background lg:hidden", isMenuOpen ? "block" : "hidden")}
       >
         <Container className="py-4">
           <nav aria-label="Mobile" className="flex flex-col gap-1">
