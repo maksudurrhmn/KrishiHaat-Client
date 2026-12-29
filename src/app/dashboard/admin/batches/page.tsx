@@ -1,33 +1,33 @@
 "use client";
 
 import { useAdminBatches } from "@/components/features/dashboard/admin-data";
-import { Badge, Button } from "@/components/ui";
+import { BatchStatusBadge } from "@/components/features/dashboard/dashboard-ui";
+import { Button } from "@/components/ui";
 import {
   formatCurrency,
   formatDate,
   formatWeight,
   getErrorMessage,
 } from "@/lib/utils";
-import type { BatchStatus } from "@/types";
 import { AlertCircle, RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
-export default function AdminBatchesPage() {
-  const batchesQuery = useAdminBatches();
-  const batches = useMemo(() => batchesQuery.data ?? [], [batchesQuery.data]);
-  const [batchSearch, setBatchSearch] = useState("");
-  const [batchStatus, setBatchStatus] = useState<"all" | BatchStatus>("all");
+type BatchStatusFilter = "all" | "open" | "closed";
 
-  // ponytail: search/status filter runs over the loaded batch list; add server
-  // query params if admin batch monitoring grows beyond a single page.
+export default function AdminBatchesPage() {
+  const [batchSearch, setBatchSearch] = useState("");
+  const [batchStatus, setBatchStatus] = useState<BatchStatusFilter>("all");
+  const batchesQuery = useAdminBatches(
+    batchStatus === "all" ? undefined : batchStatus,
+  );
+  const batches = useMemo(() => batchesQuery.data ?? [], [batchesQuery.data]);
+
   const visibleBatches = useMemo(() => {
     const query = batchSearch.trim().toLowerCase();
+    if (!query) return batches;
 
-    return batches.filter((batch) => {
-      if (batchStatus !== "all" && batch.status !== batchStatus) return false;
-      if (!query) return true;
-
-      return [
+    return batches.filter((batch) =>
+      [
         batch.cropName,
         batch.title,
         batch.operatorName,
@@ -36,9 +36,9 @@ export default function AdminBatchesPage() {
       ]
         .join(" ")
         .toLowerCase()
-        .includes(query);
-    });
-  }, [batches, batchSearch, batchStatus]);
+        .includes(query),
+    );
+  }, [batches, batchSearch]);
 
   return (
     <div className="space-y-6">
@@ -84,15 +84,13 @@ export default function AdminBatchesPage() {
           <select
             value={batchStatus}
             onChange={(event) =>
-              setBatchStatus(event.target.value as "all" | BatchStatus)
+              setBatchStatus(event.target.value as BatchStatusFilter)
             }
             className="w-full rounded-lg border border-border-subtle bg-surface px-3.5 py-2.5 text-sm font-normal text-text-main focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-primary sm:w-48"
           >
             <option value="all">All statuses</option>
             <option value="open">Open</option>
-            <option value="dispatched">Dispatched</option>
-            <option value="delivered">Delivered</option>
-            <option value="cancelled">Cancelled</option>
+            <option value="closed">Closed</option>
           </select>
         </label>
       </div>
@@ -116,8 +114,10 @@ export default function AdminBatchesPage() {
       ) : visibleBatches.length === 0 ? (
         <div className="rounded-xl border border-border-subtle bg-surface py-12 text-center text-sm text-text-muted">
           {batches.length === 0
-            ? "No harvest batches yet."
-            : "No batches match your search or filter."}
+            ? batchStatus === "all"
+              ? "No harvest batches yet."
+              : `No ${batchStatus} batches found.`
+            : "No batches match your search."}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border-subtle bg-surface">
@@ -158,17 +158,7 @@ export default function AdminBatchesPage() {
                     {formatDate(batch.harvestDate)}
                   </td>
                   <td className="p-4">
-                    <Badge
-                      variant={
-                        batch.status === "open"
-                          ? "accent"
-                          : batch.status === "cancelled"
-                            ? "destructive"
-                            : "primary"
-                      }
-                    >
-                      {batch.status}
-                    </Badge>
+                    <BatchStatusBadge status={batch.status} />
                   </td>
                 </tr>
               ))}

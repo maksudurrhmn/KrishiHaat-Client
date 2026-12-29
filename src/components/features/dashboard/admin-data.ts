@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import { getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
-import type { AdminAnalytics, AdminOrder, AdminOrderSummary, Batch, Crop, PendingOperator } from "@/types";
+import type { AdminAnalytics, AdminOrder, AdminOrderSummary, AdminUser, Batch, Crop, PendingOperator } from "@/types";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -97,13 +97,28 @@ export function useAdminCrops() {
   });
 }
 
-export function useAdminBatches() {
+export function useAdminBatches(status?: "open" | "closed") {
   return useQuery({
-    queryKey: ["admin", "batches"],
+    queryKey: ["admin", "batches", status ?? "all"],
     queryFn: async () => {
       const response = await apiClient.get<Batch[]>("/api/batches/admin/all", {
         authenticated: true,
+        params: status ? { status } : undefined,
       });
+      return Array.isArray(response.data) ? response.data : [];
+    },
+    enabled: useAdminAccess(),
+  });
+}
+
+export function useAdminUsers() {
+  return useQuery({
+    queryKey: ["admin", "users"],
+    queryFn: async () => {
+      const response = await apiClient.get<AdminUser[]>(
+        "/api/users/admin/all",
+        { authenticated: true },
+      );
       return Array.isArray(response.data) ? response.data : [];
     },
     enabled: useAdminAccess(),
@@ -146,6 +161,7 @@ export function useAdminOperatorActions() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["admin", "pending-operators"] }),
         queryClient.invalidateQueries({ queryKey: ["admin", "rejected-operators"] }),
+        queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
         queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] }),
       ]);
     } catch (error) {

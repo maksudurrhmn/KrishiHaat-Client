@@ -9,7 +9,11 @@ import {
   useOperatorOrders,
 } from "@/components/features/dashboard/operator-data";
 import { OperatorVerificationBanner } from "@/components/features/dashboard/operator-verification-banner";
-import { Badge, Button, ButtonLink } from "@/components/ui";
+import {
+  BatchStatusBadge,
+  ConfirmDialog,
+} from "@/components/features/dashboard/dashboard-ui";
+import { Button, ButtonLink } from "@/components/ui";
 import { apiClient } from "@/lib/api/client";
 import {
   formatCurrency,
@@ -38,22 +42,25 @@ export default function OperatorMyBatchesPage() {
   const orders = ordersQuery.data ?? [];
 
   const [editingBatch, setEditingBatch] = useState<Batch | null>(null);
-  const [deletingBatchId, setDeletingBatchId] = useState<string | null>(null);
+  const [batchToDelete, setBatchToDelete] = useState<Batch | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [statusBatchId, setStatusBatchId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const submittingRef = useRef(false);
 
-  const handleDeleteBatch = async (batch: Batch) => {
-    if (!canDeleteBatch(batch, orders, canMutate) || submittingRef.current)
+  const handleDeleteBatch = async () => {
+    if (
+      !batchToDelete ||
+      !canDeleteBatch(batchToDelete, orders, canMutate) ||
+      submittingRef.current
+    ) {
       return;
-
-    const confirmed = window.confirm(
-      `Delete "${batch.title}"? This cannot be undone.`,
-    );
-    if (!confirmed) return;
+    }
+    const batch = batchToDelete;
 
     submittingRef.current = true;
-    setDeletingBatchId(batch._id);
+    setIsDeleting(true);
     setActionError(null);
     setSuccessMessage(null);
 
@@ -61,14 +68,57 @@ export default function OperatorMyBatchesPage() {
       await apiClient.delete(`/api/batches/${batch._id}`, {
         authenticated: true,
       });
-      await queryClient.invalidateQueries({ queryKey: ["operator", "batches"] });
-      setSuccessMessage("Harvest batch deleted.");
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["operator", "batches"] }),
+        queryClient.invalidateQueries({ queryKey: ["batch", batch._id] }),
+      ]);
+      setBatchToDelete(null);
+      setSuccessMessage(`Batch "${batch.title}" deleted.`);
+    } catch (error) {
+      setBatchToDelete(null);
+      setActionError(getErrorMessage(error));
+      void batchesQuery.refetch();
+    } finally {
+      submittingRef.current = false;
+      setIsDeleting(false);
+    }
+  };
+
+  const handleStatusChange = async (
+    batch: Batch,
+    nextStatus: "open" | "closed",
+  ) => {
+    const eligible =
+      (nextStatus === "closed" && batch.status === "open") ||
+      (nextStatus === "open" && batch.status === "closed");
+    if (!canMutate || !eligible || submittingRef.current) return;
+
+    submittingRef.current = true;
+    setStatusBatchId(batch._id);
+    setActionError(null);
+    setSuccessMessage(null);
+
+    try {
+      await apiClient.patch<Batch>(
+        `/api/batches/${batch._id}/status`,
+        { status: nextStatus },
+        { authenticated: true },
+      );
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["operator", "batches"] }),
+        queryClient.invalidateQueries({ queryKey: ["batch", batch._id] }),
+      ]);
+      setSuccessMessage(
+        nextStatus === "open"
+          ? `"${batch.title}" is open and accepting new orders.`
+          : `"${batch.title}" deactivated (closed to new orders).`,
+      );
     } catch (error) {
       setActionError(getErrorMessage(error));
       void batchesQuery.refetch();
     } finally {
       submittingRef.current = false;
-      setDeletingBatchId(null);
+      setStatusBatchId(null);
     }
   };
 
@@ -188,17 +238,7 @@ export default function OperatorMyBatchesPage() {
                     </ButtonLink>
                   </h2>
                 </div>
-                <Badge
-                  variant={
-                    batch.status === "open"
-                      ? "accent"
-                      : batch.status === "cancelled"
-                        ? "destructive"
-                        : "primary"
-                  }
-                >
-                  {batch.status}
-                </Badge>
+                <BatchStatusBadge status={batch.status} />
               </div>
 
               <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg bg-background p-3 text-xs">
@@ -257,24 +297,50 @@ export default function OperatorMyBatchesPage() {
                     Edit
                   </Button>
                 )}
+                {canMutate && batch.status === "open" && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    isLoading={statusBatchId === batch._id}
+                    onClick={() => void handleStatusChange(batch, "closed")}
+                  >
+                    Deactivate
+                  </Button>
+                )}
+                {canMutate && batch.status === "closed" && (
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    isLoading={statusBatchId === batch._id}
+                    onClick={() => void handleStatusChange(batch, "open")}
+                  >
+                    Activate
+                  </Button>
+                )}
                 {canDeleteBatch(batch, orders, canMutate) && (
                   <Button
                     variant="destructive"
                     size="sm"
-                    isLoading={deletingBatchId === batch._id}
-                    onClick={() => void handleDeleteBatch(batch)}
+                    disabled={statusBatchId !== null}
+                    onClick={() => {
+                      setActionError(null);
+                      setSuccessMessage(null);
+                      setBatchToDelete(batch);
+                    }}
                     leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
                   >
                     Delete
                   </Button>
                 )}
-                {(!canMutate || batch.status !== "open") && (
+                {!canMutate ? (
                   <p className="self-center text-xs text-text-muted">
-                    {canMutate
-                      ? "Only open batches can be edited."
-                      : "Verification required."}
+                    Verification required.
                   </p>
-                )}
+                ) : batch.status !== "open" && batch.status !== "closed" ? (
+                  <p className="self-center text-xs text-text-muted">
+                    Only open batches can be edited.
+                  </p>
+                ) : null}
               </div>
             </article>
           ))}
@@ -322,6 +388,27 @@ export default function OperatorMyBatchesPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {batchToDelete && (
+        <ConfirmDialog
+          title={`Delete "${batchToDelete.title}"?`}
+          description={
+            <>
+              You are about to permanently delete the harvest batch{" "}
+              <span className="font-semibold text-text-main">
+                {batchToDelete.title}
+              </span>{" "}
+              ({batchToDelete.cropName} · {batchToDelete.district}). This action
+              cannot be undone. Deactivate the batch instead if you only want to
+              stop new orders.
+            </>
+          }
+          confirmLabel="Delete batch"
+          isLoading={isDeleting}
+          onConfirm={() => void handleDeleteBatch()}
+          onCancel={() => setBatchToDelete(null)}
+        />
       )}
     </div>
   );

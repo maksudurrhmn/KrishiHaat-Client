@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  CreditCard,
   Layers3,
   LayoutDashboard,
   Package,
@@ -35,11 +34,6 @@ const ROLE_NAV: Record<UserRole, readonly DashboardNavItem[]> = {
   user: [
     { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard },
     { label: "My Orders", href: "/dashboard/user/orders", icon: ShoppingBag },
-    {
-      label: "Payment History",
-      href: "/dashboard/user/payments",
-      icon: CreditCard,
-    },
   ],
   operator: [
     { label: "Overview", href: "/dashboard/operator", icon: LayoutDashboard },

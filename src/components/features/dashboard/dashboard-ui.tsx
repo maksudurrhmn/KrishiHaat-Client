@@ -1,11 +1,11 @@
 "use client";
 
-import { Badge } from "@/components/ui";
+import { Badge, Button, type BadgeVariant } from "@/components/ui";
 import { cn } from "@/lib/utils";
+import type { BatchStatus } from "@/types";
 import type { LucideIcon } from "lucide-react";
 import { AlertCircle, Inbox, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui";
-import type { ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 export function PageHeader({
   eyebrow,
@@ -171,4 +171,112 @@ export function StatusBadge({
           : "neutral";
   const label = (kind === "payment" ? "Payment: " : "Order: ") + value.replace(/_/g, " ");
   return <Badge variant={variant}>{label}</Badge>;
+}
+
+export function BatchStatusBadge({ status }: { status: BatchStatus }) {
+  const variant: BadgeVariant =
+    status === "open"
+      ? "accent"
+      : status === "closed"
+        ? "neutral"
+        : status === "cancelled"
+          ? "destructive"
+          : "primary";
+
+  return <Badge variant={variant}>{status.charAt(0).toUpperCase() + status.slice(1)}</Badge>;
+}
+
+export function ConfirmDialog({
+  title,
+  description,
+  confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
+  variant = "destructive",
+  isLoading = false,
+  onConfirm,
+  onCancel,
+}: {
+  title: string;
+  description: ReactNode;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  variant?: "primary" | "destructive";
+  isLoading?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const titleId = useId();
+  const descriptionId = useId();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const onCancelRef = useRef(onCancel);
+  const isLoadingRef = useRef(isLoading);
+
+  useEffect(() => {
+    onCancelRef.current = onCancel;
+    isLoadingRef.current = isLoading;
+  }, [onCancel, isLoading]);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = "hidden";
+    cancelRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !isLoadingRef.current) {
+        onCancelRef.current();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+      previouslyFocused?.focus();
+    };
+  }, []);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      onClick={() => {
+        if (!isLoading) onCancel();
+      }}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
+        onClick={(event) => event.stopPropagation()}
+        className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-6 shadow-lg"
+      >
+        <h2 id={titleId} className="text-lg font-bold text-text-main">
+          {title}
+        </h2>
+        <div id={descriptionId} className="mt-2 text-sm leading-6 text-text-muted">
+          {description}
+        </div>
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <Button
+            ref={cancelRef}
+            variant="outline"
+            size="sm"
+            disabled={isLoading}
+            onClick={onCancel}
+          >
+            {cancelLabel}
+          </Button>
+          <Button
+            variant={variant}
+            size="sm"
+            isLoading={isLoading}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
 }

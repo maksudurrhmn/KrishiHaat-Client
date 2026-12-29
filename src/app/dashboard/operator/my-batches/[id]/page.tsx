@@ -10,6 +10,7 @@ import {
   useOperatorOrders,
 } from "@/components/features/dashboard/operator-data";
 import { OperatorVerificationBanner } from "@/components/features/dashboard/operator-verification-banner";
+import { BatchStatusBadge } from "@/components/features/dashboard/dashboard-ui";
 import { Badge, Button, ButtonLink } from "@/components/ui";
 import {
   formatCurrency,
@@ -91,17 +92,7 @@ export default function OperatorBatchDetailsPage() {
                   <Badge variant="accent">
                     {batch.cropName} · {batch.district}
                   </Badge>
-                  <Badge
-                    variant={
-                      batch.status === "open"
-                        ? "accent"
-                        : batch.status === "cancelled"
-                          ? "destructive"
-                          : "primary"
-                    }
-                  >
-                    {batch.status}
-                  </Badge>
+                  <BatchStatusBadge status={batch.status} />
                 </div>
                 <h1 className="mt-3 text-2xl font-bold tracking-tight text-text-main">
                   {batch.title}

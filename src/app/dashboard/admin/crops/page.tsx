@@ -2,6 +2,7 @@
 
 import { useAdminCrops } from "@/components/features/dashboard/admin-data";
 import { INPUT_CLASS } from "@/components/features/dashboard/dashboard-shared";
+import { ConfirmDialog } from "@/components/features/dashboard/dashboard-ui";
 import { Badge, Button } from "@/components/ui";
 import { apiClient, ApiClientError } from "@/lib/api/client";
 import { CROP_CATEGORIES } from "@/lib/constants";
@@ -42,6 +43,7 @@ export default function AdminCropsPage() {
   const crops = cropsQuery.data ?? [];
 
   const [cropActionId, setCropActionId] = useState<string | null>(null);
+  const [cropToDelete, setCropToDelete] = useState<Crop | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingCrop, setEditingCrop] = useState<Crop | null>(null);
   const [cropForm, setCropForm] = useState<CropFormState>(EMPTY_CROP_FORM);
@@ -157,12 +159,9 @@ export default function AdminCropsPage() {
     }
   };
 
-  const handleDeleteCrop = async (crop: Crop) => {
-    if (submittingRef.current) return;
-
-    if (!window.confirm(`Delete crop "${crop.name}"? This cannot be undone.`)) {
-      return;
-    }
+  const handleDeleteCrop = async () => {
+    if (!cropToDelete || submittingRef.current) return;
+    const crop = cropToDelete;
 
     submittingRef.current = true;
     setCropActionId(crop._id);
@@ -176,10 +175,11 @@ export default function AdminCropsPage() {
       if (error instanceof ApiClientError && error.statusCode === 409) {
         toast.error("Deactivate this crop instead of deleting it.");
       }
-      void queryClient.invalidateQueries({ queryKey: ["admin", "crops"] });
+      await queryClient.invalidateQueries({ queryKey: ["admin", "crops"] });
     } finally {
       submittingRef.current = false;
       setCropActionId(null);
+      setCropToDelete(null);
     }
   };
 
@@ -298,8 +298,8 @@ export default function AdminCropsPage() {
                       <Button
                         variant="destructive"
                         size="sm"
-                        isLoading={cropActionId === crop._id}
-                        onClick={() => void handleDeleteCrop(crop)}
+                        disabled={cropActionId !== null}
+                        onClick={() => setCropToDelete(crop)}
                         leftIcon={
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         }
@@ -469,6 +469,27 @@ export default function AdminCropsPage() {
             </form>
           </div>
         </div>
+      )}
+
+      {cropToDelete && (
+        <ConfirmDialog
+          title={`Delete "${cropToDelete.name}"?`}
+          description={
+            <>
+              You are about to permanently delete the crop{" "}
+              <span className="font-semibold text-text-main">
+                {cropToDelete.name}
+              </span>{" "}
+              ({cropToDelete.category} · {cropToDelete.season}). This action
+              cannot be undone. Deactivate the crop instead if you only want to
+              hide it from new batches.
+            </>
+          }
+          confirmLabel="Delete crop"
+          isLoading={cropActionId === cropToDelete._id}
+          onConfirm={() => void handleDeleteCrop()}
+          onCancel={() => setCropToDelete(null)}
+        />
       )}
     </div>
   );

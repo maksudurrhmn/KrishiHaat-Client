@@ -67,7 +67,12 @@ export interface Crop {
 // Batch Types
 // ==========================================
 
-export type BatchStatus = "open" | "dispatched" | "delivered" | "cancelled";
+export type BatchStatus =
+  | "open"
+  | "closed"
+  | "dispatched"
+  | "delivered"
+  | "cancelled";
 
 export interface Batch {
   _id: string;
@@ -170,6 +175,21 @@ export interface PendingOperator {
   isVerified: boolean;
   applicationStatus?: OperatorApplicationStatus;
   createdAt?: string;
+}
+
+export interface AdminUser {
+  _id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  phone?: string | null;
+  district?: string | null;
+  address?: string | null;
+  farmName?: string | null;
+  isVerified?: boolean;
+  applicationStatus?: OperatorApplicationStatus | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AdminOverview {
