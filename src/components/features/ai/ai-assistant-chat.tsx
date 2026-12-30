@@ -6,7 +6,7 @@ import { getErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { AlertCircle, Bot, Loader2, Send, Trash2, User } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 type Msg = { id: string; role: "user" | "assistant"; text: string };
 
@@ -153,13 +153,12 @@ export function AIAssistantChat() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
-  const endRef = useRef<HTMLDivElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
 
-  const scrollToEnd = () => {
-    queueMicrotask(() =>
-      endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
-    );
-  };
+  useEffect(() => {
+    const el = messagesRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages, loading]);
 
   const ask = async (text: string) => {
     const q = text.trim();
@@ -179,7 +178,7 @@ export function AIAssistantChat() {
       { id: crypto.randomUUID(), role: "user", text: q },
       { id: assistantId, role: "assistant", text: "" },
     ]);
-    scrollToEnd();
+
 
     try {
       const response = await openAIStream(q);
@@ -195,7 +194,7 @@ export function AIAssistantChat() {
         throw new Error("The assistant returned an empty response.");
       }
 
-      scrollToEnd();
+  
     } catch (e) {
       setMessages((m) =>
         m.filter((msg) => !(msg.id === assistantId && msg.text.length === 0)),
@@ -247,8 +246,8 @@ export function AIAssistantChat() {
         )}
       </aside>
 
-      <section className="flex min-h-[28rem] flex-col rounded-2xl border border-border-subtle bg-surface">
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+      <section className="flex h-[min(42rem,calc(100svh-10rem))] min-h-[24rem] flex-col rounded-2xl border border-border-subtle bg-surface">
+        <div ref={messagesRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
           {messages.length === 0 && !loading && (
             <div className="flex h-full min-h-[16rem] flex-col items-center justify-center text-center text-sm text-text-muted">
               <Bot className="mb-3 h-8 w-8 text-accent" aria-hidden="true" />
@@ -284,7 +283,6 @@ export function AIAssistantChat() {
               <span>{error}</span>
             </div>
           )}
-          <div ref={endRef} />
         </div>
 
         <form onSubmit={onSubmit} className="border-t border-border-subtle p-4">
