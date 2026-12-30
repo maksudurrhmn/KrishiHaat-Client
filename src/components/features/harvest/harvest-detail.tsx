@@ -1,6 +1,7 @@
 "use client";
 
 import { HarvestOrderDialog } from "@/components/features/harvest/harvest-order-dialog";
+import { HarvestDetailSkeleton } from "@/components/features/harvest/harvest-detail-skeleton";
 import { Badge, Button, ButtonLink } from "@/components/ui";
 import { apiClient } from "@/lib/api/client";
 import {
@@ -74,12 +75,7 @@ export function HarvestDetail({ batchId }: { batchId: string }) {
     router.replace(`/harvests/${batch._id}?order=1`);
   };
 
-  if (loading)
-    return (
-      <p className="text-sm text-text-muted" role="status">
-        Loading harvest details...
-      </p>
-    );
+  if (loading) return <HarvestDetailSkeleton />;
   if (error && !batch) {
     return (
       <div className="max-w-xl rounded-xl border border-destructive/30 bg-destructive/10 p-6 text-sm text-destructive">
