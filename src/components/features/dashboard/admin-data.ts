@@ -134,15 +134,8 @@ export function useAdminOperatorActions() {
   const handleAction = async (
     operator: PendingOperator,
     action: "verify" | "reject",
-  ) => {
-    if (submittingRef.current) return;
-
-    if (
-      action === "reject" &&
-      !window.confirm(`Reject the operator application from ${operator.name}?`)
-    ) {
-      return;
-    }
+  ): Promise<boolean> => {
+    if (submittingRef.current) return false;
 
     submittingRef.current = true;
     setActionId(operator._id);
@@ -164,8 +157,10 @@ export function useAdminOperatorActions() {
         queryClient.invalidateQueries({ queryKey: ["admin", "users"] }),
         queryClient.invalidateQueries({ queryKey: ["admin", "analytics"] }),
       ]);
+      return true;
     } catch (error) {
       toast.error(getErrorMessage(error));
+      return false;
     } finally {
       submittingRef.current = false;
       setActionId(null);

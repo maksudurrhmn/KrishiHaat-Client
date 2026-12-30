@@ -12,6 +12,7 @@ import {
 } from "@/components/features/dashboard/admin-operator-cards";
 import { ROLE_LABELS } from "@/components/features/dashboard/dashboard-nav";
 import {
+  ConfirmDialog,
   EmptyBlock,
   ErrorBlock,
   LoadingBlock,
@@ -19,7 +20,7 @@ import {
 import { Badge, Button } from "@/components/ui";
 import { formatDate, getErrorMessage } from "@/lib/utils";
 import type { BadgeVariant } from "@/components/ui/badge";
-import type { AdminUser, UserRole } from "@/types";
+import type { AdminUser, PendingOperator, UserRole } from "@/types";
 import { RefreshCw, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -45,6 +46,7 @@ export default function AdminUsersPage() {
   const [operatorTab, setOperatorTab] = useState<OperatorTab>("pending");
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+  const [operatorToReject, setOperatorToReject] = useState<PendingOperator | null>(null);
 
   const usersQuery = useAdminUsers();
   const pendingQuery = useAdminPendingOperators();
@@ -317,13 +319,38 @@ export default function AdminUsersPage() {
                     actionId={actionId}
                     isRejected={isRejectedTab}
                     onVerify={() => void handleAction(operator, "verify")}
-                    onReject={() => void handleAction(operator, "reject")}
+                    onReject={() => setOperatorToReject(operator)}
                   />
                 ))}
               </div>
             )}
           </div>
         </div>
+      )}
+
+      {operatorToReject && (
+        <ConfirmDialog
+          title="Reject operator application?"
+          description={
+            <>
+              You are about to reject the operator application from{" "}
+              <span className="font-semibold text-text-main">
+                {operatorToReject.name}
+              </span>
+              . This will mark the application as rejected.
+            </>
+          }
+          confirmLabel="Confirm Rejection"
+          cancelLabel="Cancel"
+          variant="destructive"
+          isLoading={actionId === operatorToReject._id}
+          onCancel={() => setOperatorToReject(null)}
+          onConfirm={() => {
+            void handleAction(operatorToReject, "reject").then((succeeded) => {
+              if (succeeded) setOperatorToReject(null);
+            });
+          }}
+        />
       )}
     </div>
   );

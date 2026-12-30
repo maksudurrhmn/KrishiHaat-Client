@@ -5,28 +5,84 @@ import { ROLE_PREFIXES } from "@/components/features/dashboard/dashboard-nav";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { SiteHeader } from "@/components/shared/site-header";
 import { Button, Container } from "@/components/ui";
-import { Eye, EyeOff, Store, User, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Store,
+  User,
+  ArrowRight,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 const BANGLADESH_DISTRICTS = [
-  "Dhaka",
-  "Chattogram",
-  "Sylhet",
-  "Rajshahi",
-  "Khulna",
+  "Bagerhat",
+  "Bandarban",
+  "Barguna",
   "Barishal",
-  "Rangpur",
-  "Mymensingh",
-  "Comilla",
-  "Gazipur",
-  "Narayanganj",
-  "Jessore",
-  "Bogra",
+  "Bhola",
+  "Bogura",
+  "Brahmanbaria",
+  "Chandpur",
+  "Chapainawabganj",
+  "Chattogram",
+  "Chuadanga",
+  "Cox's Bazar",
+  "Cumilla",
+  "Dhaka",
   "Dinajpur",
   "Faridpur",
-  "Cox's Bazar",
+  "Feni",
+  "Gaibandha",
+  "Gazipur",
+  "Gopalganj",
+  "Habiganj",
+  "Jamalpur",
+  "Jashore",
+  "Jhalokathi",
+  "Jhenaidah",
+  "Joypurhat",
+  "Khagrachhari",
+  "Khulna",
+  "Kishoreganj",
+  "Kurigram",
+  "Kushtia",
+  "Lakshmipur",
+  "Lalmonirhat",
+  "Madaripur",
+  "Magura",
+  "Manikganj",
+  "Meherpur",
+  "Moulvibazar",
+  "Munshiganj",
+  "Mymensingh",
+  "Naogaon",
+  "Narail",
+  "Narayanganj",
+  "Narsingdi",
+  "Natore",
+  "Netrokona",
+  "Nilphamari",
+  "Noakhali",
+  "Pabna",
+  "Panchagarh",
+  "Patuakhali",
+  "Pirojpur",
+  "Rajbari",
+  "Rajshahi",
+  "Rangamati",
+  "Rangpur",
+  "Satkhira",
+  "Shariatpur",
+  "Sherpur",
+  "Sirajganj",
+  "Sunamganj",
+  "Sylhet",
+  "Tangail",
+  "Thakurgaon",
 ] as const;
 
 export default function RegisterPage() {
@@ -56,7 +112,10 @@ export default function RegisterPage() {
       <div className="flex min-h-screen flex-col bg-background text-text-main">
         <SiteHeader />
         <main className="flex flex-1 items-center justify-center py-10 px-4">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" aria-label="Redirecting" />
+          <Loader2
+            className="h-6 w-6 animate-spin text-primary"
+            aria-label="Redirecting"
+          />
         </main>
         <SiteFooter />
       </div>
@@ -74,7 +133,13 @@ export default function RegisterPage() {
     const trimmedFarmName = farmName.trim();
     const trimmedAddress = address.trim();
 
-    if (!trimmedName || !trimmedEmail || !password || !trimmedPhone || !trimmedDistrict) {
+    if (
+      !trimmedName ||
+      !trimmedEmail ||
+      !password ||
+      !trimmedPhone ||
+      !trimmedDistrict
+    ) {
       setErrorMessage("Please fill in all required fields.");
       return;
     }
@@ -99,12 +164,15 @@ export default function RegisterPage() {
         district: trimmedDistrict,
         role,
         ...(trimmedAddress ? { address: trimmedAddress } : {}),
-        ...(role === "operator" && trimmedFarmName ? { farmName: trimmedFarmName } : {}),
+        ...(role === "operator" && trimmedFarmName
+          ? { farmName: trimmedFarmName }
+          : {}),
       });
 
       if (result.error) {
         setErrorMessage(
-          result.error.message || "Registration failed. Please check your details and try again.",
+          result.error.message ||
+            "Registration failed. Please check your details and try again.",
         );
         setIsLoading(false);
         return;
@@ -115,7 +183,9 @@ export default function RegisterPage() {
       );
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : "An unexpected registration error occurred.",
+        error instanceof Error
+          ? error.message
+          : "An unexpected registration error occurred.",
       );
       setIsLoading(false);
     }
@@ -166,7 +236,10 @@ export default function RegisterPage() {
 
             {errorMessage && (
               <div className="mb-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-destructive text-sm">
-                <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle
+                  className="h-5 w-5 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -186,7 +259,11 @@ export default function RegisterPage() {
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder={role === "operator" ? "Farmer / Operator Name" : "Buyer Name"}
+                    placeholder={
+                      role === "operator"
+                        ? "Farmer / Operator Name"
+                        : "Buyer Name"
+                    }
                     className="w-full rounded-lg border border-border-subtle bg-background py-2.5 px-3.5 text-sm text-text-main placeholder:text-text-muted focus:border-primary focus:outline-hidden focus:ring-1 focus:ring-primary"
                   />
                 </div>
@@ -310,7 +387,9 @@ export default function RegisterPage() {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-text-muted hover:text-text-main"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -327,15 +406,22 @@ export default function RegisterPage() {
                 size="lg"
                 isLoading={isLoading}
                 className="w-full mt-2"
-                rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+                rightIcon={
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                }
               >
-                {role === "operator" ? "Register Farm Operator" : "Register Buyer Account"}
+                {role === "operator"
+                  ? "Register Farm Operator"
+                  : "Register Buyer Account"}
               </Button>
             </form>
 
             <p className="mt-6 text-center text-sm text-text-muted">
               Already have an account?{" "}
-              <Link href="/login" className="font-semibold text-primary hover:underline">
+              <Link
+                href="/login"
+                className="font-semibold text-primary hover:underline"
+              >
                 Login
               </Link>
             </p>

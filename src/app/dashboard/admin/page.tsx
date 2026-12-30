@@ -30,6 +30,10 @@ export default function AdminOverviewPage() {
   const loading = analyticsQuery.isLoading || summaryQuery.isLoading;
   const error = analyticsQuery.error ?? summaryQuery.error;
 
+  const topFarmerGroups = [...(analytics?.topFarmerGroups ?? [])]
+    .sort((a, b) => b.totalRevenue - a.totalRevenue)
+    .slice(0, 3);
+
   const stats = overview
     ? [
         {
@@ -145,13 +149,13 @@ export default function AdminOverviewPage() {
                 Top Farmer Groups
               </h2>
               <p className="mt-0.5 text-sm text-text-muted">By revenue</p>
-              {analytics.topFarmerGroups.length === 0 ? (
+              {topFarmerGroups.length === 0 ? (
                 <p className="mt-4 text-sm text-text-muted">
                   No paid farmer group revenue yet.
                 </p>
               ) : (
                 <ul className="mt-4 divide-y divide-border-subtle">
-                  {analytics.topFarmerGroups.map((group, index) => (
+                  {topFarmerGroups.map((group, index) => (
                     <li
                       key={group.operatorId}
                       className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
