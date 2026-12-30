@@ -231,11 +231,20 @@ export interface AdminRecentOrder {
   createdAt?: string;
 }
 
+export interface AdminTopFarmerGroup {
+  operatorId: string;
+  groupName: string;
+  operatorName: string;
+  totalRevenue: number;
+  paidOrders: number;
+}
+
 export interface AdminAnalytics {
   overview: AdminOverview;
   orderStatusBreakdown: Record<string, number>;
   paymentStatusBreakdown: Record<string, number>;
   monthlyRevenue: AdminMonthlyRevenue[];
+  topFarmerGroups: AdminTopFarmerGroup[];
   recentOrders: AdminRecentOrder[];
 }
 

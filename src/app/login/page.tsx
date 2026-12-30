@@ -1,16 +1,18 @@
 "use client";
 
 import { useAuth } from "@/providers/auth-provider";
+import { ROLE_PREFIXES } from "@/components/features/dashboard/dashboard-nav";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { SiteHeader } from "@/components/shared/site-header";
 import { Button, Container } from "@/components/ui";
 import { safeCallbackPath } from "@/lib/utils";
 import { Eye, EyeOff, Lock, Mail, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent, Suspense } from "react";
+import { useEffect, useState, type FormEvent, Suspense } from "react";
 
 function LoginForm() {
-  const { signIn } = useAuth();
+  const { signIn, user, isAuthenticated, isAuthPending } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackURL = safeCallbackPath(searchParams.get("callbackURL"));
@@ -20,6 +22,19 @@ function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAuthPending || !isAuthenticated || !user) return;
+    router.replace(callbackURL ?? ROLE_PREFIXES[user.role]);
+  }, [callbackURL, isAuthPending, isAuthenticated, router, user]);
+
+  if (isAuthPending || (isAuthenticated && user)) {
+    return (
+      <div className="flex h-64 items-center justify-center" role="status" aria-label="Redirecting">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden="true" />
+      </div>
+    );
+  }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -150,8 +165,15 @@ function LoginForm() {
         </Button>
       </form>
 
+      <p className="mt-6 text-center text-sm text-text-muted">
+        New here?{" "}
+        <Link href="/register" className="font-semibold text-primary hover:underline">
+          Register
+        </Link>
+      </p>
+
       <div className="mt-6 border-t border-border-subtle pt-6 text-center text-xs text-text-muted">
-        Secure authentication powered by Better Auth & JWT.
+        Secure authentication powered by Better Auth &amp; JWT.
       </div>
     </div>
   );

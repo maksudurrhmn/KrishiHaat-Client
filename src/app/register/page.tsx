@@ -5,9 +5,10 @@ import { ROLE_PREFIXES } from "@/components/features/dashboard/dashboard-nav";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { SiteHeader } from "@/components/shared/site-header";
 import { Button, Container } from "@/components/ui";
-import { Eye, EyeOff, Store, User, ArrowRight, AlertCircle } from "lucide-react";
+import { Eye, EyeOff, Store, User, ArrowRight, AlertCircle, Loader2 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 const BANGLADESH_DISTRICTS = [
   "Dhaka",
@@ -29,7 +30,7 @@ const BANGLADESH_DISTRICTS = [
 ] as const;
 
 export default function RegisterPage() {
-  const { signUp } = useAuth();
+  const { signUp, user, isAuthenticated, isAuthPending } = useAuth();
   const router = useRouter();
 
   const [role, setRole] = useState<"user" | "operator">("user");
@@ -44,6 +45,23 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAuthPending || !isAuthenticated || !user) return;
+    router.replace(ROLE_PREFIXES[user.role]);
+  }, [isAuthPending, isAuthenticated, router, user]);
+
+  if (isAuthPending || (isAuthenticated && user)) {
+    return (
+      <div className="flex min-h-screen flex-col bg-background text-text-main">
+        <SiteHeader />
+        <main className="flex flex-1 items-center justify-center py-10 px-4">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" aria-label="Redirecting" />
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
@@ -314,6 +332,13 @@ export default function RegisterPage() {
                 {role === "operator" ? "Register Farm Operator" : "Register Buyer Account"}
               </Button>
             </form>
+
+            <p className="mt-6 text-center text-sm text-text-muted">
+              Already have an account?{" "}
+              <Link href="/login" className="font-semibold text-primary hover:underline">
+                Login
+              </Link>
+            </p>
 
             <div className="mt-6 border-t border-border-subtle pt-6 text-center text-xs text-text-muted">
               {role === "operator"

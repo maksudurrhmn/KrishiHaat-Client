@@ -59,6 +59,31 @@ export default function AdminOverviewPage() {
           </section>
 
           <div className="grid gap-6 lg:grid-cols-2">
+            <div className="rounded-xl border border-border-subtle bg-surface p-6 shadow-2xs">
+              <h2 className="text-base font-semibold text-text-main">Top Farmer Groups</h2>
+              <p className="mt-0.5 text-sm text-text-muted">By revenue</p>
+              {analytics.topFarmerGroups.length === 0 ? (
+                <p className="mt-4 text-sm text-text-muted">No paid farmer group revenue yet.</p>
+              ) : (
+                <ul className="mt-4 divide-y divide-border-subtle">
+                  {analytics.topFarmerGroups.map((group, index) => (
+                    <li key={group.operatorId} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-light text-xs font-semibold text-accent">
+                          {index + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-text-main">{group.groupName}</p>
+                          <p className="truncate text-xs text-text-muted">{group.operatorName}</p>
+                        </div>
+                      </div>
+                      <p className="shrink-0 text-sm font-semibold text-primary">{formatCurrency(group.totalRevenue)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
             {([
               ["Order status", Object.entries(analytics.orderStatusBreakdown).sort((a, b) => b[1] - a[1])],
               [
